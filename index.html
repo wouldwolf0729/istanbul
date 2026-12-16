@@ -180,6 +180,15 @@ table.score th,table.score td{border-bottom:1px solid var(--line);padding:8px 6p
 </div>
 <script>
 "use strict";
+var BOT_DIFFICULTIES=[
+ {id:"easy",name:"簡單",desc:"移動多隨機、常忘收助手與亂花錢，適合新手練習"},
+ {id:"medium",name:"中等",desc:"均衡規劃路線與資源（原本的機器人強度）"},
+ {id:"hard",name:"困難",desc:"規劃助手路線，有效累積貨物與里拉買紅寶石"},
+ {id:"expert",name:"專家",desc:"多步前瞻最佳化路線，善用清真寺與獎勵卡，搶紅寶石並干擾領先者"}];
+function botDiffName(id){for(var i=0;i<BOT_DIFFICULTIES.length;i++)
+  if(BOT_DIFFICULTIES[i].id===id)return BOT_DIFFICULTIES[i].name;return "中等";}
+function botDiffDesc(id){for(var i=0;i<BOT_DIFFICULTIES.length;i++)
+  if(BOT_DIFFICULTIES[i].id===id)return BOT_DIFFICULTIES[i].desc;return BOT_DIFFICULTIES[1].desc;}
 var BOT_NAMES=["蘇丹","駱駝","香料","絲路","茶香","寶石","市集","旅人","巴札","月亮"];
 var COLORS=["#c0392b","#2471a3","#b7950b","#1e8449","#7d3c98"];
 var COLOR_NAMES=["紅","藍","黃","綠","紫"];
@@ -280,7 +289,7 @@ function rewardText(r){
 
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
   view:null,error:"",joining:false,solo:false,
-  home:{count:4,name:"",code:""},
+  home:{count:4,name:"",code:"",botDifficulty:"medium"},
   ui:{sell:[0,0,0,0],sellKey:"",bonusSel:null,noDrop:false}};
 var host=null,botTimer=null,countdownTimer=null,botToken=0,eventSeq=0;
 function log(G,msg){G.log.unshift(msg);if(G.log.length>120)G.log.length=120;}
@@ -341,6 +350,7 @@ function normalizeSettings(G,s){
   if(G)maxBots=Math.min(maxBots,s.playerCount-humans(G).length);
   s.botCount=clamp(Math.round(s.botCount)||0,0,Math.max(0,maxBots));
   s.layout=s.layout==="random"?"random":"short";
+  if(["easy","medium","hard","expert"].indexOf(s.botDifficulty)<0)s.botDifficulty="medium";
   return s;}
 function hostCreateRoom(name,settings,solo){
   client.mode="host";client.myName=name;client.error="";client.solo=!!solo;
@@ -483,7 +493,7 @@ function startGame(){
       " 先行動（里拉依順位 2、3、4…）。總督在 "+G.governor+" "+PLACES[G.governor].name+
       "，走私者在 "+G.smuggler+" "+PLACES[G.smuggler].name+"。"};
   log(G,"對局開始！"+n+" 人，目標 "+G.targetRubies+" 顆紅寶石，"+
-    (G.settings.layout==="random"?"隨機排列":"短路徑排列")+"。起始玩家 "+G.players[0].name+"。");
+    (G.settings.layout==="random"?"隨機排列":"短路徑排列")+"，機器人難度「"+botDiffName(G.settings.botDifficulty)+"」。起始玩家 "+G.players[0].name+"。");
   broadcast();scheduleBots();}
 function beginTurn(first){
   var G=host;
@@ -987,19 +997,65 @@ function sendAction(a){
   else if(client.hostConn){try{client.hostConn.send({t:"act",action:a});}catch(e){}}}
 
 /* ---------- 機器人 ---------- */
+function botDifficulty(G){
+  var d=G&&G.settings?G.settings.botDifficulty:null;
+  return ["easy","medium","hard","expert"].indexOf(d)>=0?d:"medium";}
+function botLeader(G,p){
+  var best=null;
+  G.players.forEach(function(q){
+    if(q.seatId===p.seatId)return;
+    if(!best||q.rubies>best.rubies||(q.rubies===best.rubies&&q.lira>best.lira))best=q;});
+  return best;}
+function neededGoodScore(G,p,gi){
+  var score=(capacity(p)-p.goods[gi])*1.5;
+  var cost=SULTAN_COSTS[G.sultanTaken];
+  if(cost&&G.sultanTaken<SULTAN_COSTS.length&&p.goods[gi]<cost.spec[gi])score+=11;
+  ["red","green","blue","yellow"].forEach(function(c){
+    if(p.mosque.indexOf(c)>=0||MOSQUE_INFO[c].good!==gi)return;
+    var stack=G.mosqueStacks[c];
+    if(stack&&stack.length&&p.goods[gi]<stack[0])score+=7;});
+  if(gi===3)score+=2;
+  return score;}
+function pickNeededGood(G,p,candidates){
+  var diff=botDifficulty(G);
+  if(diff==="easy")return candidates[Math.floor(Math.random()*candidates.length)];
+  var best=candidates[0],bestScore=-1e9;
+  candidates.forEach(function(gi){
+    var sc=neededGoodScore(G,p,gi);
+    if(sc>bestScore){bestScore=sc;best=gi;}});
+  return best;}
 function bestSell(G,p,place,anyGoods){
   var demand=place===10?G.demandLarge[0]:G.demandSmall[0];
   var payTable=place===10?PAY_LARGE:PAY_SMALL;
   var demandTotal=demand.reduce(function(x,y){return x+y;},0);
-  var best=null,bestScore=-1;
+  var diff=botDifficulty(G),smart=diff==="hard"||diff==="expert";
+  var cost=SULTAN_COSTS[G.sultanTaken];
+  var gemPrice=GEM_PRICES[Math.min(G.gemTaken,GEM_PRICES.length-1)];
+  var best=null,bestScore=-1e9;
   for(var a0=0;a0<=p.goods[0];a0++)for(var a1=0;a1<=p.goods[1];a1++)
   for(var a2=0;a2<=p.goods[2];a2++)for(var a3=0;a3<=p.goods[3];a3++){
     var sell=[a0,a1,a2,a3],count=a0+a1+a2+a3;
     if(count<1||count>5)continue;
     if(anyGoods){if(count>demandTotal)continue;}
     else if(a0>demand[0]||a1>demand[1]||a2>demand[2]||a3>demand[3])continue;
-    var score=payTable[count]-a3*1.6; /* 珠寶留著換紅寶石 */
-    if(score>bestScore){bestScore=score;best={sell:sell,count:count,pay:payTable[count]};}}
+    var score=payTable[count]-a3*(diff==="easy"?0.3:1.6);
+    if(smart){
+      /* 不賣掉蘇丹皇宮／清真寺需要的貨物 */
+      for(var i=0;i<4;i++){
+        if(cost&&G.sultanTaken<SULTAN_COSTS.length){
+          var before=Math.max(0,cost.spec[i]-p.goods[i]);
+          var after=Math.max(0,cost.spec[i]-(p.goods[i]-sell[i]));
+          score-=(after-before)*(diff==="expert"?3.2:2.3);}}
+      ["red","green","blue","yellow"].forEach(function(c){
+        if(p.mosque.indexOf(c)>=0)return;
+        var stack=G.mosqueStacks[c],gi=MOSQUE_INFO[c].good;
+        if(stack&&stack.length&&p.goods[gi]>=stack[0]&&p.goods[gi]-sell[gi]<stack[0])
+          score-=6;});
+      /* 賣到剛好買得起紅寶石／擴建特別划算 */
+      if(p.lira<gemPrice&&p.lira+payTable[count]>=gemPrice)score+=diff==="expert"?9:6;
+      if(p.ext<3&&p.lira<7&&p.lira+payTable[count]>=7)score+=3;}
+    if(score>bestScore){bestScore=score;
+      best={sell:sell,count:count,pay:payTable[count],score:score};}}
   return best;}
 function sultanProgress(G,p){
   var cost=SULTAN_COSTS[G.sultanTaken];
@@ -1047,91 +1103,229 @@ function placeValue(G,p,place){
   }
   return 5;}
 function botMoveChoice(G,p){
+  var diff=botDifficulty(G);
+  var noise={easy:48,medium:5,hard:2,expert:0.8}[diff];
+  var smart=diff==="hard"||diff==="expert";
   var range=G.moveRange||[1,2],best=null,bestScore=-1e9;
+  var values=null;
+  if(smart){values={};for(var v=1;v<=16;v++)values[v]=placeValue(G,p,v);}
+  var leader=botLeader(G,p);
+  var gemPrice=GEM_PRICES[Math.min(G.gemTaken,GEM_PRICES.length-1)];
+  /* 困難／專家：目前最值得前往的目標（搶寶石或補貨賣貨循環） */
+  var targets=[];
+  if(smart){
+    if(G.sultanTaken<SULTAN_COSTS.length&&canPaySultan(p,SULTAN_COSTS[G.sultanTaken]))targets.push(13);
+    if(G.gemTaken<GEM_PRICES.length&&p.lira>=gemPrice)targets.push(16);
+    [14,15].forEach(function(pl){
+      var completes=MOSQUE_OF[pl].some(function(c){return p.mosque.indexOf(c)>=0;})&&
+        MOSQUE_OF[pl].some(function(c){
+          var st=G.mosqueStacks[c];
+          return p.mosque.indexOf(c)<0&&st&&st.length&&p.goods[MOSQUE_INFO[c].good]>=st[0];});
+      if(completes)targets.push(pl);});
+    if(!targets.length){
+      if(totalGoods(p)>=5)targets=[10,11];
+      else if(p.lira>=gemPrice-4)targets=[10,11,9];
+      else targets=[2,3,4,8,5];}}
+  function minDistToTargets(from){
+    var m=99;targets.forEach(function(t){m=Math.min(m,distBoard(G.board,from,t));});
+    return m;}
+  var distBefore=targets.length?minDistToTargets(p.pos):0;
   for(var place=1;place<=16;place++){
     var d=distBoard(G.board,p.pos,place);
     if(G.moveStay){if(d!==0)continue;}
     else if(d<range[0]||d>range[1])continue;
     var ownAt=p.assistantsAt.indexOf(place)>=0;
     var canAct=place===7||ownAt||stackCount(p)>0;
-    var score=placeValue(G,p,place)+Math.random()*5;
-    if(!canAct)score-=120;
-    if(ownAt)score+=7;
-    if(!ownAt&&place!==7&&stackCount(p)<=1)score-=9;
+    var score=placeValue(G,p,place)+Math.random()*noise;
+    if(!canAct)score-=diff==="easy"?35:120;
+    if(ownAt)score+=diff==="easy"?0:diff==="medium"?7:diff==="hard"?16:18;
+    if(ownAt&&stackCount(p)===0&&smart)score+=14;
+    if(!ownAt&&place!==7){
+      if(stackCount(p)<=1)score-=diff==="easy"?0:diff==="medium"?9:diff==="hard"?26:30;
+      else if(smart&&stackCount(p)===2)score-=4;}
+    if(place===7&&smart)score+=p.assistantsAt.length*4;
     if(place!==7){
       var others=G.players.filter(function(q){return q.seatId!==p.seatId&&q.pos===place;}).length;
       var neutrals=G.neutrals.filter(function(x){return x===place;}).length;
       var cost=(others+neutrals)*2;
-      score-=cost*3.2;
-      if(p.lira<cost)score-=90;}
-    if(G.governor===place)score+=6;
-    if(G.smuggler===place)score+=8;
+      score-=cost*(diff==="easy"?0.6:diff==="medium"?3.2:4.2);
+      if(p.lira<cost)score-=diff==="easy"?25:90;}
+    if(G.governor===place)score+=diff==="easy"?2:diff==="medium"?6:diff==="hard"?10:14;
+    if(G.smuggler===place)score+=diff==="easy"?2:diff==="medium"?8:diff==="hard"?12:16;
     G.players.forEach(function(q){
-      if(q.seatId!==p.seatId&&q.familyPos===place&&place!==12)score+=9;});
+      if(q.seatId!==p.seatId&&q.familyPos===place&&place!==12){
+        score+=diff==="easy"?3:9;
+        /* 專家／困難優先抓領先者的家庭成員干擾 */
+        if(smart&&leader&&q.seatId===leader.seatId&&leader.rubies>=p.rubies)
+          score+=diff==="expert"?30:16;}});
+    if(smart){
+      /* 朝目標地點靠近（路線規劃） */
+      if(targets.length&&targets.indexOf(place)<0)
+        score+=(distBefore-minDistToTargets(place))*(diff==="expert"?7:4);
+      /* 前瞻：估算移動後下一回合（專家再多看一步）的最佳地點價值 */
+      var assistantsAfter=p.assistantsAt.slice(),stackAfter=stackCount(p);
+      if(place===7){assistantsAfter=[];stackAfter=totalAssistants(p);}
+      else if(ownAt){assistantsAfter.splice(assistantsAfter.indexOf(place),1);stackAfter++;}
+      else if(stackAfter>0){assistantsAfter.push(place);stackAfter--;}
+      var nextVal=function(q){
+        var val=values[q];
+        if(q!==7&&assistantsAfter.indexOf(q)<0&&stackAfter<=0)val*=0.25;
+        if(assistantsAfter.indexOf(q)>=0)val+=6;
+        return val;};
+      var bestNext=-1e9;
+      for(var q=1;q<=16;q++){
+        var dq=distBoard(G.board,place,q);
+        if(dq<1||dq>2)continue;
+        var cand=nextVal(q);
+        if(diff==="expert"){
+          var bestSecond=-1e9;
+          for(var r=1;r<=16;r++){
+            var dr=distBoard(G.board,q,r);
+            if(dr<1||dr>2)continue;
+            bestSecond=Math.max(bestSecond,nextVal(r));}
+          cand=cand*0.85+bestSecond*0.4;}
+        bestNext=Math.max(bestNext,cand);}
+      if(bestNext>-1e8)score+=bestNext*(diff==="expert"?0.45:0.3);
+      /* 領先者快贏時，搶先拿紅寶石地點 */
+      if(diff==="expert"&&leader&&leader.rubies>=G.targetRubies-2&&
+          [1,13,14,15,16].indexOf(place)>=0&&placeValue(G,p,place)>50)score+=24;}
     if(score>bestScore){bestScore=score;best=place;}}
   return {place:best,score:bestScore};}
 function botBonusBeforeMove(G,p){
+  var diff=botDifficulty(G);
   var price=GEM_PRICES[Math.min(G.gemTaken,GEM_PRICES.length-1)];
+  if(diff==="easy"){
+    /* 簡單：多半忘記用獎勵卡，偶爾亂花里拉卡 */
+    var liraIdx=p.hand.indexOf("lira");
+    if(liraIdx>=0&&Math.random()<0.12)return {type:"bonus",idx:liraIdx};
+    return null;}
+  var smart=diff==="hard"||diff==="expert";
   for(var i=0;i<p.hand.length;i++){
     var c=p.hand[i];
     if(c==="lira"&&p.lira<price&&p.lira+5>=price)return {type:"bonus",idx:i};
+    if(smart&&c==="lira"&&p.ext<3&&p.lira<7&&p.lira+5>=7)return {type:"bonus",idx:i};
     if(c==="goods"){
       var cost=SULTAN_COSTS[G.sultanTaken];
-      if(cost&&!canPaySultan(p,cost)){
+      if(cost&&G.sultanTaken<SULTAN_COSTS.length&&!canPaySultan(p,cost)){
         for(var gi=0;gi<4;gi++)
           if(p.goods[gi]<cost.spec[gi]&&p.goods[gi]<capacity(p))
-            return {type:"bonus",idx:i,param:gi};}}
+            return {type:"bonus",idx:i,param:gi};}
+      if(smart){
+        var needGi=pickNeededGood(G,p,[0,1,2,3].filter(function(x){
+          return p.goods[x]<capacity(p);}));
+        if(needGi!==undefined&&neededGoodScore(G,p,needGi)>=11)
+          return {type:"bonus",idx:i,param:needGi};}}
     if(c==="recall"&&stackCount(p)===0&&p.assistantsAt.length)
       return {type:"bonus",idx:i,param:p.assistantsAt[0]};
+    if(diff==="expert"&&c==="recall"&&stackCount(p)<=1&&p.assistantsAt.length>=2)
+      return {type:"bonus",idx:i,param:p.assistantsAt[0]};
     if(c==="familyReturn"&&p.familyPos!==12&&p.lira<4)
-      return {type:"bonus",idx:i,param:"lira"};}
-  /* 移動卡：遠處有明顯更好的地點才用 */
+      return {type:"bonus",idx:i,param:"lira"};
+    if(diff==="expert"&&c==="familyReturn"&&p.familyPos!==12){
+      var leader=botLeader(G,p);
+      if(leader&&leader.pos===p.familyPos)
+        return {type:"bonus",idx:i,param:p.hand.length<3?"card":"lira"};}}
+  /* 移動卡：遠處有明顯更好的地點才用（越強門檻越低） */
   var normal=botMoveChoice(G,p);
   if(!G.moveRange&&!G.moveStay){
     var moveIdx=p.hand.indexOf("move34");
     if(moveIdx>=0){
       var savedRange=G.moveRange;G.moveRange=[3,4];
       var far=botMoveChoice(G,p);G.moveRange=savedRange;
-      if(far.score>normal.score+26)return {type:"bonus",idx:moveIdx};}
+      var threshold=diff==="expert"?12:diff==="hard"?18:26;
+      if(far.score>normal.score+threshold)return {type:"bonus",idx:moveIdx};}
     var stayIdx=p.hand.indexOf("stay");
-    if(stayIdx>=0&&placeValue(G,p,p.pos)>55&&
+    var stayThreshold=diff==="expert"?40:diff==="hard"?48:55;
+    if(stayIdx>=0&&placeValue(G,p,p.pos)>stayThreshold&&
         (p.pos===7||p.assistantsAt.indexOf(p.pos)>=0||stackCount(p)>0))
       return {type:"bonus",idx:stayIdx};}
   return null;}
+function teaCallChoice(G,p){
+  var diff=botDifficulty(G);
+  if(diff==="easy")return 3+Math.floor(Math.random()*10);
+  if(diff==="medium")return p.mosque.indexOf("red")>=0?8:7;
+  /* 困難／專家：算期望值最高的喊數（專家計入紅板塊改骰） */
+  var bestCall=7,bestEV=-1;
+  for(var call=3;call<=12;call++){
+    var success=0;
+    for(var d1=1;d1<=6;d1++)for(var d2=1;d2<=6;d2++){
+      var sum=d1+d2;
+      if(diff==="expert"&&p.mosque.indexOf("red")>=0){
+        var a=d1,b=d2;
+        if(a<4&&a<=b)a=4;else if(b<4)b=4;
+        sum=Math.max(sum,a+b);}
+      if(sum>=call)success++;}
+    var ev=success/36*call+(1-success/36)*2;
+    if(ev>bestEV){bestEV=ev;bestCall=call;}}
+  return bestCall;}
 function botDecision(G,p){
-  var pend=G.pending;
+  var pend=G.pending,diff=botDifficulty(G);
+  var smart=diff==="hard"||diff==="expert";
+  var gemPrice=GEM_PRICES[Math.min(G.gemTaken,GEM_PRICES.length-1)];
   if(G.stage==="move"){
     var bonus=botBonusBeforeMove(G,p);
     if(bonus)return bonus;
-    if(p.mosque.indexOf("yellow")>=0&&!G.yellowUsed&&p.lira>=4&&stackCount(p)===0&&p.assistantsAt.length)
+    if(p.mosque.indexOf("yellow")>=0&&!G.yellowUsed&&stackCount(p)===0&&p.assistantsAt.length&&
+        (diff==="expert"?p.lira>=2:diff!=="easy"&&p.lira>=4))
       return {type:"yellowRecall",place:p.assistantsAt[0]};
     var mv=botMoveChoice(G,p);
+    /* 簡單：偶爾忘記放助手，白走一趟 */
+    if(diff==="easy"&&mv.place!==7&&Math.random()<0.12)
+      return {type:"move",place:mv.place,noDrop:true};
     return {type:"move",place:mv.place};}
   if(G.stage==="payMerchants"){
-    return {type:"choice",choice:p.lira>=pend.amount&&placeValue(G,p,p.pos)>14?"pay":"decline"};}
+    if(diff==="easy")
+      return {type:"choice",choice:p.lira>=pend.amount&&Math.random()<0.9?"pay":"decline"};
+    var threshold=diff==="expert"?pend.amount*4+6:diff==="hard"?12:14;
+    return {type:"choice",
+      choice:p.lira>=pend.amount&&placeValue(G,p,p.pos)>threshold?"pay":"decline"};}
   if(G.stage==="repeat"){
     var place=pend.place,worth=false;
-    if(place===16)worth=p.lira>=GEM_PRICES[Math.min(G.gemTaken,GEM_PRICES.length-1)]&&G.gemTaken<GEM_PRICES.length;
-    else if(place===13)worth=canPaySultan(p,SULTAN_COSTS[G.sultanTaken])&&G.sultanTaken<SULTAN_COSTS.length;
+    if(place===16)worth=p.lira>=gemPrice&&G.gemTaken<GEM_PRICES.length;
+    else if(place===13)worth=G.sultanTaken<SULTAN_COSTS.length&&canPaySultan(p,SULTAN_COSTS[G.sultanTaken]);
     else if(place===5)worth=true;
+    if(diff==="easy"&&worth&&Math.random()<0.4)worth=false;
     return {type:"choice",choice:worth?"use":"skip"};}
   if(G.stage==="encounter"){
     if(!pend)return {type:"choice",choice:"skip"};
     switch(pend.kind){
       case "familyReward":
+        if(diff==="easy")return {type:"choice",choice:Math.random()<0.5?"card":"lira"};
+        if(smart&&(p.lira<4||(p.lira<gemPrice&&p.lira+3>=gemPrice)))
+          return {type:"choice",choice:"lira"};
         return {type:"choice",choice:p.hand.length<3?"card":"lira"};
-      case "governor":return {type:"choice",choice:"take"};
-      case "governorPay":
+      case "governor":
+        if(diff==="easy"&&Math.random()<0.3)return {type:"choice",choice:"skip"};
+        return {type:"choice",choice:"take"};
+      case "governorPay":{
+        var rank={gemAgain:1,sultanAgain:1,postAgain:2,smallAny:3,stay:4,move34:5,familyReturn:6,recall:7,goods:8,lira:9};
+        var worst=0,worstScore=99;
+        p.hand.forEach(function(c,i){var sc=rank[c]||5;
+          if(sc<worstScore){worstScore=sc;worst=i;}});
+        if(diff==="easy"){
+          if(p.lira>=2)return {type:"choice",choice:"pay"};
+          return {type:"choice",choice:"discard",
+            param:Math.floor(Math.random()*p.hand.length)};}
+        if(smart)return p.lira>=9?{type:"choice",choice:"pay"}
+          :{type:"choice",choice:"discard",param:worst};
         if(p.lira>=4)return {type:"choice",choice:"pay"};
-        return {type:"choice",choice:"discard",param:p.hand.length-1};
+        return {type:"choice",choice:"discard",param:p.hand.length-1};}
       case "smuggler":{
-        var gi=p.goods[3]<capacity(p)?3:0;
-        if(p.goods[gi]>=capacity(p))gi=1;
-        return {type:"choice",choice:"take",param:gi};}
-      case "smugglerPay":
+        var candidates=[0,1,2,3].filter(function(gi){return p.goods[gi]<capacity(p);});
+        if(!candidates.length)return {type:"choice",choice:"skip"};
+        if(diff==="easy"&&Math.random()<0.25)return {type:"choice",choice:"skip"};
+        return {type:"choice",choice:"take",param:pickNeededGood(G,p,candidates)};}
+      case "smugglerPay":{
+        if(smart){
+          /* 存錢買寶石時優先付富餘貨物 */
+          for(var i=0;i<3;i++)
+            if(p.goods[i]>1&&i!==pend.good&&(p.lira<gemPrice||diff==="expert"))
+              return {type:"choice",choice:"payGood",param:i};
+          if(p.lira>=2)return {type:"choice",choice:"payLira"};}
         if(p.lira>=3)return {type:"choice",choice:"payLira"};
-        for(var i=0;i<3;i++)if(p.goods[i]>1)return {type:"choice",choice:"payGood",param:i};
+        for(var j=0;j<3;j++)if(p.goods[j]>1)return {type:"choice",choice:"payGood",param:j};
         return {type:"choice",choice:p.lira>=2?"payLira":"payGood",param:pend.good};}
+    }
     return {type:"choice",choice:"skip"};}
   if(G.stage==="action"){
     var ap=G.actionPlace;
@@ -1142,59 +1336,109 @@ function botDecision(G,p){
         (p.mosque.indexOf("green")>=0&&p.lira>=2);
       else if(ap===5||ap===6)doIt=true;
       else if(ap===13)doIt=G.sultanTaken<SULTAN_COSTS.length&&canPaySultan(p,SULTAN_COSTS[G.sultanTaken]);
-      else if(ap===16)doIt=G.gemTaken<GEM_PRICES.length&&
-        p.lira>=GEM_PRICES[Math.min(G.gemTaken,GEM_PRICES.length-1)];
+      else if(ap===16)doIt=G.gemTaken<GEM_PRICES.length&&p.lira>=gemPrice;
       else if(ap===12)doIt=false;
+      /* 簡單：偶爾忘記執行行動（連紅寶石都可能錯過） */
+      if(diff==="easy"&&doIt&&Math.random()<0.12)doIt=false;
       return {type:"choice",choice:doIt?"do":"skip"};}
     switch(pend.kind){
       case "fountain":
+        if(diff==="easy"&&Math.random()<0.3)return {type:"choice",choice:"skip"};
         return {type:"choice",choice:p.assistantsAt.length?"recallAll":"skip"};
       case "warehouseGreen":{
-        for(var gi2=3;gi2>=0;gi2--)
-          if(p.goods[gi2]<capacity(p))return {type:"choice",choice:"extra",param:gi2};
-        return {type:"choice",choice:"skip"};}
+        var avail=[0,1,2,3].filter(function(gi){return p.goods[gi]<capacity(p);});
+        if(!avail.length||p.lira<2)return {type:"choice",choice:"skip"};
+        if(diff==="easy")
+          return Math.random()<0.4?{type:"choice",choice:"skip"}
+            :{type:"choice",choice:"extra",param:pickNeededGood(G,p,avail)};
+        var pick=pickNeededGood(G,p,avail);
+        if(diff==="expert"&&p.lira<=4&&neededGoodScore(G,p,pick)<11)
+          return {type:"choice",choice:"skip"};
+        return {type:"choice",choice:"extra",param:pick};}
       case "caravansaryDiscard":{
-        var worst=0,worstScore=99;
-        var rank={gemAgain:1,sultanAgain:1,postAgain:2,smallAny:3,stay:4,move34:5,familyReturn:6,recall:7,goods:8,lira:9};
-        p.hand.forEach(function(c,i){var s=rank[c]||5;if(s<worstScore){worstScore=s;worst=i;}});
-        return {type:"choice",choice:"discard",param:worst};}
-      case "blackGood":{
-        var bestGi=0,bestGain=-1;
-        [0,1,2].forEach(function(gi3){
-          var gain=capacity(p)-p.goods[gi3];
-          if(gain>bestGain){bestGain=gain;bestGi=gi3;}});
-        return {type:"choice",choice:"take",param:bestGi};}
+        if(diff==="easy")return {type:"choice",choice:"discard",
+          param:Math.floor(Math.random()*p.hand.length)};
+        var worst2=0,worstScore2=99;
+        var rank2={gemAgain:1,sultanAgain:1,postAgain:2,smallAny:3,stay:4,move34:5,familyReturn:6,recall:7,goods:8,lira:9};
+        p.hand.forEach(function(c,i){var sc=rank2[c]||5;
+          if(sc<worstScore2){worstScore2=sc;worst2=i;}});
+        return {type:"choice",choice:"discard",param:worst2};}
+      case "blackGood":
+        var blackAvail=[0,1,2].filter(function(gi){return p.goods[gi]<capacity(p);});
+        return {type:"choice",choice:"take",
+          param:pickNeededGood(G,p,blackAvail.length?blackAvail:[0])};
       case "teaCall":
-        return {type:"choice",choice:"call",param:p.mosque.indexOf("red")>=0?8:7};
+        return {type:"choice",choice:"call",param:teaCallChoice(G,p)};
       case "dice":{
         if(p.mosque.indexOf("red")>=0&&!pend.usedRed){
+          if(diff==="easy"&&Math.random()<0.5)return {type:"choice",choice:"keep"};
           var sum=pend.dice[0]+pend.dice[1];
-          var target=pend.context==="tea"?pend.call:9;
+          var target=pend.context==="tea"?pend.call:(sum<7?7:sum<9?9:11);
           if(sum<target){
             var d=pend.dice.slice();
             if(d[0]<4&&d[0]<=d[1])d[0]=4;else if(d[1]<4)d[1]=4;
-            if(d[0]+d[1]>sum)return {type:"choice",choice:"to4"};
-            return {type:"choice",choice:"reroll"};}}
+            if(d[0]+d[1]>=target)return {type:"choice",choice:"to4"};
+            if(diff==="expert"||d[0]+d[1]>sum)return {type:"choice",choice:"reroll"};
+            return {type:"choice",choice:"to4"};}}
         return {type:"choice",choice:"keep"};}
       case "marketSell":{
         var sell=bestSell(G,p,pend.place,pend.anyGoods);
-        if(sell&&sell.pay>=5)return {type:"choice",choice:"sell",sell:sell.sell};
-        return {type:"choice",choice:"skip"};}
+        if(smart&&pend.place===11&&!pend.anyGoods&&p.hand.indexOf("smallAny")>=0){
+          var anySell=bestSell(G,p,pend.place,true);
+          if(anySell&&anySell.pay>=(sell?sell.pay:0)+6)
+            return {type:"choice",choice:"smallAny"};}
+        if(diff==="easy"){
+          if(!sell||Math.random()<0.3)return {type:"choice",choice:"skip"};
+          var demand=G.demandSmall[0];
+          if(pend.place===10)demand=G.demandLarge[0];
+          var easySell=[0,0,0,0],easyGi=-1;
+          for(var gi2=0;gi2<4;gi2++)
+            if(p.goods[gi2]>0&&(pend.anyGoods||demand[gi2]>0)){easyGi=gi2;break;}
+          if(easyGi<0)return {type:"choice",choice:"skip"};
+          easySell[easyGi]=1;
+          return {type:"choice",choice:"sell",sell:easySell};}
+        if(!sell)return {type:"choice",choice:"skip"};
+        var enables=p.lira<gemPrice&&p.lira+sell.pay>=gemPrice;
+        if(diff==="medium")return sell.pay>=5?
+          {type:"choice",choice:"sell",sell:sell.sell}:{type:"choice",choice:"skip"};
+        if(diff==="hard")return (sell.pay>=4||enables||sell.count>=3)?
+          {type:"choice",choice:"sell",sell:sell.sell}:{type:"choice",choice:"skip"};
+        return (sell.score>=4||enables)?
+          {type:"choice",choice:"sell",sell:sell.sell}:{type:"choice",choice:"skip"};}
       case "policeDest":{
-        var bestPlace=null,bestVal=-1;
+        if(diff==="easy"){
+          var opts=[];for(var q0=1;q0<=16;q0++)if(q0!==12)opts.push(q0);
+          return {type:"choice",choice:"send",
+            param:opts[Math.floor(Math.random()*opts.length)]};}
+        var bestPlace=null,bestVal=-1e9;
         for(var q=1;q<=16;q++){
           if(q===12)continue;
-          var v=placeValue(G,p,q)+Math.random()*4;
-          if(v>bestVal){bestVal=v;bestPlace=q;}}
+          var val=placeValue(G,p,q)+Math.random()*(diff==="expert"?0.5:diff==="hard"?1.5:4);
+          if(smart&&G.governor===q)val+=diff==="expert"?12:8;
+          if(smart&&G.smuggler===q)val+=diff==="expert"?14:9;
+          if(val>bestVal){bestVal=val;bestPlace=q;}}
         return {type:"choice",choice:"send",param:bestPlace};}
       case "mosqueChoice":{
-        var bestColor=null;
-        MOSQUE_OF[ap].forEach(function(c){
-          if(p.mosque.indexOf(c)>=0)return;
+        var availColors=MOSQUE_OF[ap].filter(function(c){
           var stack=G.mosqueStacks[c];
-          if(stack&&stack.length&&p.goods[MOSQUE_INFO[c].good]>=stack[0])bestColor=c;});
-        return bestColor?{type:"choice",choice:"take",param:bestColor}
-          :{type:"choice",choice:"skip"};}
+          return p.mosque.indexOf(c)<0&&stack&&stack.length&&
+            p.goods[MOSQUE_INFO[c].good]>=stack[0];});
+        if(!availColors.length)return {type:"choice",choice:"skip"};
+        if(diff==="easy"){
+          if(Math.random()<0.25)return {type:"choice",choice:"skip"};
+          return {type:"choice",choice:"take",
+            param:availColors[Math.floor(Math.random()*availColors.length)]};}
+        if(smart){
+          var priority=diff==="expert"&&p.assistantsAt.length>=3?
+            ["yellow","blue","red","green"]:["blue","yellow","red","green"];
+          availColors.sort(function(a,b){
+            var aComplete=MOSQUE_OF[ap].some(function(o){
+              return o!==a&&p.mosque.indexOf(o)>=0;})?0:1;
+            var bComplete=MOSQUE_OF[ap].some(function(o){
+              return o!==b&&p.mosque.indexOf(o)>=0;})?0:1;
+            if(aComplete!==bComplete)return aComplete-bComplete;
+            return priority.indexOf(a)-priority.indexOf(b);});}
+        return {type:"choice",choice:"take",param:availColors[0]};}
     }
     return {type:"choice",choice:"skip"};}
   return null;}
@@ -1291,7 +1535,7 @@ function rulesHTML(){
   '<li><b>清真寺板塊：</b>紅＝黑市／茶館擲骰後改一骰為 4 或重擲；綠＝倉庫付 2 里拉額外得 1 任意貨物；藍＝立即得第 5 名助手；黃＝每回合一次付 2 里拉召回 1 名助手。每色至多 1 片。2 人移除 3 與 5 符號片、3 人移除 5 符號片、5 人每座清真寺紅寶石 4 顆（其餘人數等於人數）。</li>'+
   '<li><b>獎勵卡 26 張</b>（張數為網頁版分配）：得 1 任意貨物×4、得 5 里拉×4、蘇丹皇宮／郵局／寶石商再做一次各×2、家庭成員回警察局領獎勵×3、原地行動×3、移動 3～4 格×3、小市場賣任意貨物×2、召回 1 助手×1。回合中可用任意張（移動類在移動階段、重複行動類緊接該行動後），用後進棄牌堆，抽完洗棄牌。手牌只有本人看得到。</li>'+
   '<li><b>2 人局：</b>未用商人 3 個放 14、15、16 為中立商人；停其地點付 2 里拉給銀行，該中立商人擲骰移至總和對應地點。勝利需 6 顆紅寶石。</li>'+
-  '<li><b>機器人：</b>會規劃路線優先拿紅寶石，其次補貨賣市場、擴建、拿清真寺板塊，並避開無助手的死路。</li>'+
+  '<li><b>機器人難度（全房共用，預設中等）：</b>簡單＝移動多隨機、常忘收助手與亂花錢；中等＝均衡規劃路線優先拿紅寶石；困難＝規劃助手路線、有效累積貨物與里拉；專家＝多步前瞻最佳化、善用清真寺能力與獎勵卡時機、搶紅寶石並干擾領先者。房主可在準備室更改（會重置全員準備），快速單人測試在首頁選擇。</li>'+
   '</ul></details>';}
 function renderHome(){
   var h=client.home;
@@ -1304,7 +1548,10 @@ function renderHome(){
     '<label class="fld">總人數（2～5 人，不足由機器人補位）</label><div class="seg" role="group" aria-label="總人數">';
   for(var n=2;n<=5;n++)
     html+='<button type="button" class="'+(h.count===n?"on":"")+'" onclick="uiHomeCount('+n+')">'+n+' 人</button>';
-  html+='</div>'+
+  html+='</div><label class="fld">機器人難度（全房共用）</label><div class="seg" role="group" aria-label="機器人難度">';
+  BOT_DIFFICULTIES.forEach(function(d){
+    html+='<button type="button" class="'+(h.botDifficulty===d.id?"on":"")+'" onclick="uiHomeDifficulty(\''+d.id+'\')">'+d.name+'</button>';});
+  html+='</div><p class="note">'+botDiffDesc(h.botDifficulty)+'。</p>'+
     '<button type="button" class="btn primary home-btn" onclick="uiCreate()">建立房間（進準備室）</button>'+
     '<button type="button" class="btn home-btn" onclick="uiSolo()">快速單人測試（直接開始）</button>'+
     '<p class="note">多人房間先進準備室：房主設定人數、機器人補位與地點排列，全員按「準備」後倒數 3 秒開局，不能跳過。'+
@@ -1333,11 +1580,12 @@ function readName(id){
   if(name)client.home.name=name;
   return name||client.home.name.trim().slice(0,12)||"玩家";}
 function uiHomeCount(n){client.home.count=n;readName();renderHome();}
+function uiHomeDifficulty(d){client.home.botDifficulty=d;readName();renderHome();}
 function uiCreate(){
-  hostCreateRoom(readName(),{playerCount:client.home.count,botCount:0,layout:"short"},false);}
+  hostCreateRoom(readName(),{playerCount:client.home.count,botCount:0,layout:"short",botDifficulty:client.home.botDifficulty},false);}
 function uiSolo(){
   var n=client.home.count;
-  hostCreateRoom(readName(),{playerCount:n,botCount:n-1,layout:"short"},true);}
+  hostCreateRoom(readName(),{playerCount:n,botCount:n-1,layout:"short",botDifficulty:client.home.botDifficulty},true);}
 function uiJoin(){
   var el=document.getElementById("codeInput");
   var code=(el?el.value:"").trim().toUpperCase();
@@ -1346,7 +1594,7 @@ function uiJoin(){
   joinRoom(readName("joinNameInput"),code);}
 function meOf(v){for(var i=0;i<v.players.length;i++)if(v.players[i].seatId===v.mySeatId)return v.players[i];return null;}
 function connHTML(p){
-  if(p.isBot)return '<span class="conn">機器人</span>';
+  if(p.isBot)return '<span class="conn">機器人・'+botDiffName(client.view&&client.view.settings?client.view.settings.botDifficulty:"medium")+'</span>';
   if(p.connected)return '<span class="conn"><i></i>連線中</span>';
   return '<span class="conn off"><i></i>斷線・機器人託管</span>';}
 function leaveLabel(v){
@@ -1356,9 +1604,10 @@ function leaveLabel(v){
 function actionbarHTML(v,title,instr,controls){
   var online=v.players.filter(function(p){return !p.isBot&&p.connected;}).length;
   var humansN=v.players.filter(function(p){return !p.isBot;}).length;
-  var status=client.solo?"單人測試（機器人補位）":
+  var status=(client.solo?"單人測試（機器人補位）":
     client.mode==="host"?"你是房主・真人連線 "+online+"／"+humansN+" 人":
-    "已連線房主・真人連線 "+online+"／"+humansN+" 人";
+    "已連線房主・真人連線 "+online+"／"+humansN+" 人")+
+    "・機器人難度："+botDiffName(v.settings?v.settings.botDifficulty:"medium");
   return '<div class="actionbar"><div class="roomline"><span>房間碼</span>'+
     '<span class="roomcode">'+esc(client.code)+'</span><span>'+status+'</span></div>'+
     '<div class="phase">'+title+'</div>'+
@@ -1383,7 +1632,7 @@ function renderLobby(){
     title='<span class="step-tag">步驟 1／2</span>房主設定';
     instr=isHost?"設定總人數、機器人補位與地點排列，確認後進入步驟 2 全員準備。":
       "等待房主設定：總人數 "+s.playerCount+" 人（真人 "+humanN+"＋機器人 "+s.botCount+"），"+
-      (s.layout==="random"?"隨機排列":"短路徑排列")+"。";
+      (s.layout==="random"?"隨機排列":"短路徑排列")+"，機器人難度「"+botDiffName(s.botDifficulty)+"」。";
     if(isHost)controls='<button type="button" class="btn primary" onclick="uiStep(\'ready\')">設定完成，進入全員準備 →</button>';
   }else{
     title='<span class="step-tag">步驟 2／2</span>全員準備';
@@ -1408,10 +1657,14 @@ function renderLobby(){
       '<span class="muted">真人座位 '+humanN+' 個（已加入 '+hs.length+' 人）</span></div>'+
       '<label class="fld">地點排列</label><div class="seg">'+
       '<button type="button" class="'+(s.layout!=="random"?"on":"")+'" onclick="uiSetLayout(\'short\')">短路徑（新手）</button>'+
-      '<button type="button" class="'+(s.layout==="random"?"on":"")+'" onclick="uiSetLayout(\'random\')">隨機排列</button></div>';
+      '<button type="button" class="'+(s.layout==="random"?"on":"")+'" onclick="uiSetLayout(\'random\')">隨機排列</button></div>'+
+      '<label class="fld">機器人難度（全房共用）</label><div class="seg">';
+    BOT_DIFFICULTIES.forEach(function(d){
+      html+='<button type="button" class="'+(s.botDifficulty===d.id?"on":"")+'" onclick="uiSetDifficulty(\''+d.id+'\')">'+d.name+'</button>';});
+    html+='</div><p class="note">'+botDiffDesc(s.botDifficulty)+'。更改難度會重置全員準備。</p>';
   }else{
     html+='<p class="note" style="margin-top:0">總人數 '+s.playerCount+' 人：真人 '+humanN+' 位＋機器人 '+s.botCount+' 位；'+
-      (s.layout==="random"?"隨機排列":"短路徑排列")+'。先收集 '+(s.playerCount===2?6:5)+' 顆紅寶石獲勝。</p>';
+      (s.layout==="random"?"隨機排列":"短路徑排列")+'；機器人難度「'+botDiffName(s.botDifficulty)+'」。先收集 '+(s.playerCount===2?6:5)+' 顆紅寶石獲勝。</p>';
     if(!isHost)html+='<p class="note">把房間碼 <b>'+esc(client.code)+'</b> 給朋友即可加入，不用帳號。</p>';
     else html+='<p class="note">把房間碼 <b>'+esc(client.code)+'</b> 給朋友加入。房主遊玩期間請保持此頁面開啟。</p>';
   }
@@ -1429,6 +1682,7 @@ function uiBotStep(d){
   var s=client.view.settings;
   sendAction({type:"settings",settings:{botCount:s.botCount+d}});}
 function uiSetLayout(layout){sendAction({type:"settings",settings:{layout:layout}});}
+function uiSetDifficulty(d){sendAction({type:"settings",settings:{botDifficulty:d}});}
 function uiStep(step){sendAction({type:"step",step:step});}
 function uiReadyToggle(){
   var me=meOf(client.view);
