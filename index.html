@@ -985,24 +985,36 @@ function uiShowMosqueInfo(color){
     "<p>取得方式：在清真寺持有"+goodHTML(m.good)+"達板塊符號數（2/3/4/5），實際只付 1 個；集齊同一清真寺兩色板塊得 1 顆"+rubyHTML()+"。</p>");}
 function log(G,msg){
   G.log.unshift(msg);if(G.log.length>120)G.log.length=120;
-  /* 收集本回合公開行動，換人時定格成「上一位玩家行動」。
+  /* 「上一位玩家行動」橫幅與上方訊息泡泡只顯示最新一句：
+     每次新行動（移動、黑市／茶館擲骰、市場、清真寺、寶石商、
+     獎勵卡、機器人行動等）都完全取代舊文字，不拼接更早回合的結果。
      只取已公開的對局紀錄：獎勵卡只記抽／棄張數與已打出卡名，不洩漏手牌內容。 */
   if(G.phase!=="play"||!G.turnActorName)return;
   var mine=msg.indexOf(G.turnActorName+" ")===0;
   var neutral=["中立商人擲骰","總督擲骰","走私者擲骰","獎勵卡抽完"].some(
     function(pre){return msg.indexOf(pre)===0;});
-  if(!mine&&!neutral)return;
-  if(!G.turnActions)G.turnActions=[];
-  if(G.turnActions[G.turnActions.length-1]!==msg)G.turnActions.push(msg);}
+  if(mine){
+    if(!G.turnActions)G.turnActions=[];
+    if(G.turnActions[G.turnActions.length-1]!==msg)G.turnActions.push(msg);
+    G.lastAction={seatId:G.turnActorSeatId,name:G.turnActorName,
+      round:G.turnRound||G.round,text:msg};
+    G.lastEvent={id:++eventSeq,
+      kind:/獲得紅寶石|達到 .*紅寶石/.test(msg)?"ruby":"info",text:msg};}
+  else if(neutral){
+    /* 總督／走私者／中立商人移動是最新事件，取代訊息泡泡；
+       橫幅保留最新一位玩家的行動句。 */
+    G.lastEvent={id:++eventSeq,kind:"info",text:msg};}
+  else if(!/^(輪到 |對局開始|回到準備室)/.test(msg)){
+    /* 離開／斷線／房主接手等公開事件也取代訊息泡泡，不留舊行動結果。 */
+    G.lastEvent={id:++eventSeq,kind:"info",text:msg};}}
 function finalizeLastAction(){
   var G=host,p=currentPlayer(G);if(!p)return;
-  var parts=(G.turnActions||[]).map(function(m,i){
-    var t=m.replace(/。$/,"");
-    if(i>0&&t.indexOf(p.name+" ")===0)t=t.slice(p.name.length+1);
-    return t;});
+  var parts=G.turnActions||[];
+  var text=parts.length?parts[parts.length-1]:
+    p.name+" 本回合沒有公開行動紀錄。";
   G.lastAction={seatId:p.seatId,name:p.name,round:G.turnRound||G.round,
-    text:parts.length?parts.join("；")+"。":
-      p.name+" 本回合沒有公開行動紀錄。"};}
+    text:text};
+  if(!parts.length)G.lastEvent={id:++eventSeq,kind:"info",text:text};}
 function playerById(G,id){for(var i=0;i<G.players.length;i++)if(G.players[i].seatId===id)return G.players[i];return null;}
 function humans(G){return G.players.filter(function(p){return !p.isBot;});}
 function humanSlots(G){return G.settings.playerCount-G.settings.botCount;}
@@ -1028,9 +1040,10 @@ function drawBonus(G,p,n){
   return got;}
 function gainRuby(G,p,source){
   p.rubies++;
+  /* 先 log 取代橫幅為最新一句，再寫詳細紅寶石泡泡，避免被自己的 log 蓋掉 */
+  log(G,p.name+" 從"+source+"獲得紅寶石（共 "+p.rubies+" 顆）。");
   G.lastEvent={id:++eventSeq,kind:"ruby",
     text:p.name+" 從"+source+"獲得第 "+p.rubies+" 顆紅寶石！（目標 "+G.targetRubies+" 顆）"};
-  log(G,p.name+" 從"+source+"獲得紅寶石（共 "+p.rubies+" 顆）。");
   if(p.rubies>=G.targetRubies&&!G.finalTriggered){
     G.finalTriggered=true;
     log(G,p.name+" 達到 "+G.targetRubies+" 顆紅寶石！完成這一輪後遊戲結束。");}}
