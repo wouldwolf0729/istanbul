@@ -377,9 +377,11 @@ input[type=text]{font-size:16px}
 .tscene .picon{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
  width:66px;height:66px;background:transparent;border:0;box-shadow:none}
 .tscene .picon svg{width:62px;height:62px;filter:drop-shadow(0 2px 2px rgba(60,40,10,.35))}
-.tscene .markers{position:absolute;left:3px;right:3px;bottom:3px;margin:0;
- justify-content:center;z-index:2}
-.tscene .mk{border-color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+/* 商人/助手棋子固定在場景下方獨立一排（正常排版往下長），永不遮編號與名稱橫幅 */
+.tile .markers{position:relative;z-index:1;margin:0;padding:4px 3px 5px;
+ justify-content:center;align-content:flex-start;min-height:31px;
+ background:#f0e2c4;border-top:1px solid rgba(93,70,48,.35)}
+.tile .mk{border-color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .tile .tdesc{display:none}
 .tile .tinfo{display:block;background:#f7ecd2;color:#3d2412;padding:5px 6px;
  font-size:.76rem;line-height:1.5;margin-top:0;flex:1 1 auto}
@@ -447,7 +449,8 @@ button.bcard:hover:not(:disabled){border-color:#9c3d18}
  .tscene::before{inset:6px 14% 0;border-width:2px}
  .tscene .picon{width:44px;height:44px}
  .tscene .picon svg{width:42px;height:42px}
- .tscene .mk{font-size:.6rem;padding:1px 4px;min-height:17px}
+ .tile .markers{min-height:26px;padding:3px 2px 4px;gap:3px}
+ .tile .mk{font-size:.58rem;padding:1px 4px;min-height:16px}
  .tile .tinfo{font-size:.62rem;padding:3px 2px;line-height:1.45}
  .mtile.mini{width:31px}
  .mneed{font-size:.58rem}
@@ -2526,7 +2529,7 @@ function markersHTML(v,place){
   v.neutrals.forEach(function(x){if(x===place)html+='<span class="mk neutral">中立商人</span>';});
   if(v.governor===place)html+='<span class="mk gov">總督</span>';
   if(v.smuggler===place)html+='<span class="mk smug">走私者</span>';
-  return html?'<div class="markers">'+html+'</div>':"";}
+  return '<div class="markers">'+html+'</div>';}
 function reachablePlaces(v,me){
   var set={};
   if(!me||v.turnSeatId!==v.mySeatId)return set;
@@ -2555,7 +2558,7 @@ function boardHTML(v,me){
       '<span class="tname">'+info.name+'</span>'+
       '<span class="tcorner" style="color:'+cn[1]+'" aria-hidden="true">'+cn[0]+'</span></span>'+
       '<span class="tscene" style="background:linear-gradient(180deg,'+sc[0]+','+sc[1]+' 62%,'+sc[2]+' 62%)">'+
-      placeIcon(place)+markersHTML(v,place)+'</span>'+
+      placeIcon(place)+'</span>'+markersHTML(v,place)+
       '<span class="tdesc">'+info.desc+'</span>'+
       (tileInfoHTML(v,place)?'<span class="tinfo">'+tileInfoHTML(v,place)+'</span>':"")+
       '</button>';});
