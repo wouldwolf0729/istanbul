@@ -466,6 +466,62 @@ button.bcard:hover:not(:disabled){border-color:#9c3d18}
  .tile .tinfo{font-size:.62rem;line-height:1.45}}
 @media(orientation:landscape) and (max-height:540px){
  .tile{min-height:0}.tscene{height:66px}}
+
+/* 物品顏色代表物：每種物品固定專屬顏色＋小圖示，全遊戲一致 */
+.item{display:inline-flex;align-items:center;gap:2px;font-weight:900;white-space:nowrap;
+ vertical-align:-.22em;color:var(--ic,var(--ink))}
+.iicon{display:inline-flex;width:1.22em;height:1.22em;flex:0 0 auto}
+.iicon svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(60,40,10,.35))}
+.item-cloth{--ic:#b42318}.item-spice{--ic:#177245}.item-fruit{--ic:#9a6b00}
+.item-jewel{--ic:#1d5f9e}.item-lira{--ic:#8a5a00}.item-ruby{--ic:#c2183f}
+.item-cart{--ic:#9c4a12}.item-any{--ic:#6d3b8a}.item-card{--ic:#0b5f5a}
+.item-goods{--ic:#7c4f22}
+:root[data-theme="dark"] .item-cloth{--ic:#ff9a8a}
+:root[data-theme="dark"] .item-spice{--ic:#7bd88f}
+:root[data-theme="dark"] .item-fruit{--ic:#ffd166}
+:root[data-theme="dark"] .item-jewel{--ic:#8ec9ff}
+:root[data-theme="dark"] .item-lira{--ic:#ffd166}
+:root[data-theme="dark"] .item-ruby{--ic:#ff8fab}
+:root[data-theme="dark"] .item-cart{--ic:#ffb37a}
+:root[data-theme="dark"] .item-any{--ic:#d3a6ff}
+:root[data-theme="dark"] .item-card{--ic:#7fe0d4}
+:root[data-theme="dark"] .item-goods{--ic:#e0b07a}
+/* 羊皮紙板塊/獎勵卡與金色按鈕底色恆為淺色，物品字維持深色才看得清 */
+.tile .item-cloth,.bcard .item-cloth,.parchment-preview .item-cloth,
+.btn.primary .item-cloth,.btn.gold .item-cloth{--ic:#b42318}
+.tile .item-spice,.bcard .item-spice,.parchment-preview .item-spice,
+.btn.primary .item-spice,.btn.gold .item-spice{--ic:#177245}
+.tile .item-fruit,.bcard .item-fruit,.parchment-preview .item-fruit,
+.btn.primary .item-fruit,.btn.gold .item-fruit{--ic:#8a5f00}
+.tile .item-jewel,.bcard .item-jewel,.parchment-preview .item-jewel,
+.btn.primary .item-jewel,.btn.gold .item-jewel{--ic:#1d5f9e}
+.tile .item-lira,.bcard .item-lira,.parchment-preview .item-lira,
+.btn.primary .item-lira,.btn.gold .item-lira{--ic:#7c4d00}
+.tile .item-ruby,.bcard .item-ruby,.parchment-preview .item-ruby,
+.btn.primary .item-ruby,.btn.gold .item-ruby{--ic:#c2183f}
+.tile .item-cart,.bcard .item-cart,.parchment-preview .item-cart,
+.btn.primary .item-cart,.btn.gold .item-cart{--ic:#8a3d0e}
+.tile .item-any,.bcard .item-any,.parchment-preview .item-any,
+.btn.primary .item-any,.btn.gold .item-any{--ic:#5e2f7a}
+.tile .item-card,.bcard .item-card,.parchment-preview .item-card,
+.btn.primary .item-card,.btn.gold .item-card{--ic:#084a46}
+.tile .item-goods,.bcard .item-goods,.parchment-preview .item-goods,
+.btn.primary .item-goods,.btn.gold .item-goods{--ic:#6e4525}
+/* 分數藥丸：淺色主題黑底用亮金/粉紅，深色主題白底用深色 */
+.score-pill .item-lira{--ic:#ffd166}.score-pill .item-ruby{--ic:#ff8fab}
+:root[data-theme="dark"] .score-pill .item-lira{--ic:#8a5a00}
+:root[data-theme="dark"] .score-pill .item-ruby{--ic:#c2183f}
+.item-legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+ background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;
+ padding:8px 12px;margin:0 0 10px;font-size:.9rem;line-height:1.5}
+.item-legend .lg-title{font-weight:900}
+.tile .tinfo .item{gap:1px}
+.tile .tinfo .iicon{width:1.15em;height:1.15em}
+.good .item{font-size:1em}
+@media(max-width:760px){.item-legend{font-size:.84rem;gap:5px 10px;padding:7px 10px}}
+.mneed .item{gap:1px}.mneed .iicon{width:1.05em;height:1.05em}
+.mneed{text-align:center;line-height:1.4}
+@media(max-width:760px){.mosque-minis{gap:3px}.mneed{font-size:.56rem;letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -526,6 +582,53 @@ var COLOR_NAMES=["紅","藍","黃","綠","紫"];
 var PEER_PREFIX="yi-si-tan-bao-";
 var GOODS=[{name:"布料",color:"#c0392b"},{name:"香料",color:"#1e8449"},
   {name:"水果",color:"#d4a017"},{name:"珠寶",color:"#2471a3"}];
+/* 物品代表物：布料紅布卷／香料綠香料袋／水果黃蘋果／珠寶藍寶石／
+   里拉金錢幣／紅寶石粉紅菱形／推車擴建橘推車／任意貨物四色格／獎勵卡青卡片 */
+var GOOD_KINDS=["cloth","spice","fruit","jewel"];
+var ITEM_NAMES={cloth:"布料",spice:"香料",fruit:"水果",jewel:"珠寶",lira:"里拉",
+ ruby:"紅寶石",cart:"推車擴建",any:"任意貨物",card:"獎勵卡",goods:"貨物"};
+var ITEM_SVG={
+ cloth:'<rect x="2.5" y="8" width="15" height="9" rx="2" fill="#c0392b"/><path d="M6 8v9M10 8v9" stroke="#e9b949" stroke-width="1.6" stroke-dasharray="2.4 2.4"/><ellipse cx="18" cy="12.5" rx="3.4" ry="4.8" fill="#f2c9c0" stroke="#a93226" stroke-width="1.4"/><ellipse cx="18" cy="12.5" rx="1.4" ry="2.4" fill="#a93226"/>',
+ spice:'<path d="M8 8.5q4-5.5 8 0z" fill="#2e8b57"/><circle cx="10.5" cy="6" r="1.1" fill="#7bc47f"/><circle cx="14" cy="5.2" r="1.1" fill="#e67e22"/><path d="M6.5 9.5h11l1.8 9q-7.3 3-14.6 0z" fill="#c98f4e"/><path d="M6.5 9.5h11l.6 3.2H5.9z" fill="#1e8449"/><path d="M9 16.5q3 1.6 6 0" stroke="#7c4f22" fill="none" stroke-width="1.7" stroke-linecap="round"/>',
+ fruit:'<path d="M12 8.5C9.5 5.8 4.8 7.6 4.6 11.8c-.2 4.4 3.4 9.2 5.2 9.2 1 0 1.4-.5 2.2-.5s1.2.5 2.2.5c1.8 0 5.4-4.8 5.2-9.2C19.2 7.6 14.5 5.8 12 8.5z" fill="#f2b705" stroke="#b97d00" stroke-width="1.3"/><path d="M12 8q0-3.4 2.6-4.6" stroke="#8a5a33" fill="none" stroke-width="1.8" stroke-linecap="round"/><path d="M12.6 5.4q4.4-3.2 6.8-.8-1.8 3.8-6.8.8z" fill="#2e8b57"/><ellipse cx="8.6" cy="12.6" rx="1.3" ry="2.4" fill="#fff" opacity=".45"/>',
+ jewel:'<path d="M7 3.5h10l4 5.5-9 11.5L3 9z" fill="#2471a3"/><path d="M7 3.5h10l4 5.5H3z" fill="#5dade2"/><path d="M7 3.5L9.5 9l2.5 11.5M17 3.5L14.5 9 12 20.5M3 9h18" stroke="#d6eaf8" stroke-width="1.3" fill="none"/>',
+ lira:'<circle cx="12" cy="12" r="9.5" fill="#f2c14e" stroke="#9a6b00" stroke-width="1.8"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#c99700" stroke-width="1.4" stroke-dasharray="2.6 2.2"/><text x="12" y="16" text-anchor="middle" font-size="10.5" font-weight="900" fill="#6e4d00">₺</text>',
+ ruby:'<path d="M7 3.5h10l4 5.5-9 11.5L3 9z" fill="#c2183f"/><path d="M7 3.5h10l4 5.5H3z" fill="#e33e63"/><path d="M7 3.5L9.5 9l2.5 11.5M17 3.5L14.5 9 12 20.5M3 9h18" stroke="#ffd3de" stroke-width="1.3" fill="none"/>',
+ cart:'<path d="M2.5 5h3l2.6 11h10.4l2.4-8H7" fill="none" stroke="#8a5a33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.4 9.5h11.6l-1.6 6.5H9.8z" fill="#c65a2e"/><path d="M11.5 9.5l.8 6.5M15 9.5v6.5" stroke="#f7e3c3" stroke-width="1.5"/><circle cx="9.5" cy="19.5" r="2.2" fill="#33241a"/><circle cx="17" cy="19.5" r="2.2" fill="#33241a"/><circle cx="9.5" cy="19.5" r="0.9" fill="#e9b949"/><circle cx="17" cy="19.5" r="0.9" fill="#e9b949"/>',
+ any:'<rect x="3.5" y="3.5" width="8" height="8" fill="#c0392b"/><rect x="12.5" y="3.5" width="8" height="8" fill="#1e8449"/><rect x="3.5" y="12.5" width="8" height="8" fill="#f2b705"/><rect x="12.5" y="12.5" width="8" height="8" fill="#2471a3"/><rect x="3.5" y="3.5" width="17" height="17" fill="none" stroke="#5d4630" stroke-width="1.8"/>',
+ card:'<rect x="5.5" y="2.5" width="13" height="19" rx="2.2" fill="#0f6e6a" stroke="#c99700" stroke-width="1.8"/><rect x="8" y="5" width="8" height="14" rx="1.4" fill="none" stroke="#f2c14e" stroke-width="1.3"/><path d="M12 8.5l2.6 3.5L12 15.5 9.4 12z" fill="#f2c14e"/>',
+ goods:'<path d="M3.5 9.5L12 4l8.5 5.5v9L12 24l-8.5-5.5z" fill="#c98f4e" transform="scale(0.92) translate(1 -1)"/><path d="M3.5 9.5L12 15l8.5-5.5M12 15v8" fill="none" stroke="#7c4f22" stroke-width="1.7"/><circle cx="8" cy="8" r="1.6" fill="#c0392b"/><circle cx="12" cy="6.4" r="1.6" fill="#f2b705"/><circle cx="16" cy="8" r="1.6" fill="#2471a3"/>'};
+function itemIcon(kind){
+  return '<span class="iicon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+
+    (ITEM_SVG[kind]||"")+'</svg></span>';}
+function itemHTML(kind,label){
+  return '<span class="item item-'+kind+'">'+itemIcon(kind)+
+    '<span>'+(label||ITEM_NAMES[kind]||kind)+'</span></span>';}
+function goodHTML(i,suffix){return itemHTML(GOOD_KINDS[i],GOODS[i].name+(suffix||""));}
+function goodsHTMLList(arr){
+  var parts=[];arr.forEach(function(n,i){if(n>0)parts.push(goodHTML(i,"×"+n));});
+  return parts.length?parts.join("、"):"無";}
+function liraHTML(n){return n+" "+itemHTML("lira");}
+function rubyHTML(label){return itemHTML("ruby",label);}
+function rewardHTML(r){
+  var parts=[];if(r.lira)parts.push(liraHTML(r.lira));
+  if(r.goods)parts.push(goodsHTMLList(r.goods));
+  if(r.card)parts.push(itemHTML("card","獎勵卡×"+r.card));
+  return parts.join("＋")||"無";}
+/* 把純文字（已跳脫）裡的物品名稱換成顏色圖示代表物；地點名如布料行不拆 */
+function decorateItems(html){
+  return String(html).replace(/推車擴建|擴建推車|任意貨物|紅寶石|獎勵卡|布料(?!行)|香料(?!行)|水果(?!行)|珠寶|里拉|推車|擴建|貨物/g,
+    function(m){
+      var kind={"推車擴建":"cart","擴建推車":"cart","推車":"cart","擴建":"cart","任意貨物":"any",
+        "紅寶石":"ruby","獎勵卡":"card","布料":"cloth","香料":"spice",
+        "水果":"fruit","珠寶":"jewel","里拉":"lira","貨物":"goods"}[m];
+      return itemHTML(kind,m);});}
+function itemLegendHTML(){
+  return '<div class="item-legend"><span class="lg-title">物品代表物：</span>'+
+    goodHTML(0)+goodHTML(1)+goodHTML(2)+goodHTML(3)+
+    itemHTML("lira")+itemHTML("ruby")+itemHTML("cart")+itemHTML("any")+
+    itemHTML("card")+'</div>';}
+
 var PLACES={
 1:{name:"製車行",desc:"付 7 里拉買推車擴建（共 3 個），買齊得 1 紅寶石"},
 2:{name:"布料行",desc:"紅色布料補滿"},
@@ -769,18 +872,18 @@ function uiShowPlaceInfo(place){
   var v=client.view,info=PLACES[place],extra=v?tileInfoHTML(v,place):"";
   var mosque="";
   if(MOSQUE_OF[place])mosque="<p>"+MOSQUE_OF[place].map(function(c){
-    return "<b>"+MOSQUE_INFO[c].name+"：</b>"+MOSQUE_INFO[c].desc+
-      "（需持有"+GOODS[MOSQUE_INFO[c].good].name+"達板塊符號數，實際付 1 個）";}).join("<br>")+"</p>";
-  uiShowInfo(place+" "+info.name,"<p>"+esc(info.desc)+"</p>"+
+    return "<b>"+MOSQUE_INFO[c].name+"：</b>"+decorateItems(esc(MOSQUE_INFO[c].desc))+
+      "（需持有"+goodHTML(MOSQUE_INFO[c].good)+"達板塊符號數，實際付 1 個）";}).join("<br>")+"</p>";
+  uiShowInfo(place+" "+info.name,"<p>"+decorateItems(esc(info.desc))+"</p>"+
     (extra?"<p><b>目前狀態：</b><br>"+extra+"</p>":"")+mosque);}
 function uiShowBonusInfo(card){
   var b=BONUS_INFO[card];if(!b)return;
-  uiShowInfo("獎勵卡："+b.t,"<div class=\"parchment-preview\">"+bonusIcon(card)+"</div><p>"+esc(b.d)+"</p>"+
-    "<p class=\"muted\">獎勵卡只能在自己回合使用（移動類在移動階段、重複行動類緊接該行動後），用後進棄牌堆。</p>");}
+  uiShowInfo("獎勵卡："+b.t,"<div class=\"parchment-preview\">"+bonusIcon(card)+"</div><p>"+decorateItems(esc(b.d))+"</p>"+
+    "<p class=\"muted\">"+itemHTML("card")+"只能在自己回合使用（移動類在移動階段、重複行動類緊接該行動後），用後進棄牌堆。</p>");}
 function uiShowMosqueInfo(color){
   var m=MOSQUE_INFO[color];if(!m)return;
-  uiShowInfo("清真寺"+m.name,"<div class=\"mosque-preview\">"+mosqueTileHTML(color)+"</div><p>"+esc(m.desc)+"</p>"+
-    "<p>取得方式：在清真寺持有"+GOODS[m.good].name+"達板塊符號數（2/3/4/5），實際只付 1 個；集齊同一清真寺兩色板塊得 1 顆紅寶石。</p>");}
+  uiShowInfo("清真寺"+m.name,"<div class=\"mosque-preview\">"+mosqueTileHTML(color)+"</div><p>"+decorateItems(esc(m.desc))+"</p>"+
+    "<p>取得方式：在清真寺持有"+goodHTML(m.good)+"達板塊符號數（2/3/4/5），實際只付 1 個；集齊同一清真寺兩色板塊得 1 顆"+rubyHTML()+"。</p>");}
 function log(G,msg){G.log.unshift(msg);if(G.log.length>120)G.log.length=120;}
 function playerById(G,id){for(var i=0;i<G.players.length;i++)if(G.players[i].seatId===id)return G.players[i];return null;}
 function humans(G){return G.players.filter(function(p){return !p.isBot;});}
@@ -808,7 +911,7 @@ function drawBonus(G,p,n){
 function gainRuby(G,p,source){
   p.rubies++;
   G.lastEvent={id:++eventSeq,kind:"ruby",
-    text:"◆ "+p.name+" 從"+source+"獲得第 "+p.rubies+" 顆紅寶石！（目標 "+G.targetRubies+" 顆）"};
+    text:p.name+" 從"+source+"獲得第 "+p.rubies+" 顆紅寶石！（目標 "+G.targetRubies+" 顆）"};
   log(G,p.name+" 從"+source+"獲得紅寶石（共 "+p.rubies+" 顆）。");
   if(p.rubies>=G.targetRubies&&!G.finalTriggered){
     G.finalTriggered=true;
@@ -2282,10 +2385,10 @@ function skylineSVG(){
   '<circle cx="457" cy="32" r="3" fill="#f2c14e"/><circle cx="675" cy="34" r="3" fill="#f2c14e"/></svg>';}
 function bannerHTML(){
   return '<div class="banner"><h1>伊斯坦堡</h1><div class="en">ISTANBUL</div>'+
-  '<p>2～5 人市集經商：在 16 個地點之間移動商隊、派出助手貿易，賣貨賺里拉、擴建推車、'+
-  '膜拜清真寺，先收集 5 顆紅寶石（2 人局 6 顆）的商人獲勝。</p>'+skylineSVG()+'</div>';}
+  '<p>'+decorateItems('2～5 人市集經商：在 16 個地點之間移動商隊、派出助手貿易，賣貨賺里拉、擴建推車、'+
+  '膜拜清真寺，先收集 5 顆紅寶石（2 人局 6 顆）的商人獲勝。')+'</p>'+itemLegendHTML()+skylineSVG()+'</div>';}
 function rulesHTML(){
-  return '<details class="rules"><summary>遊戲規則</summary><ul>'+
+  return decorateItems('<details class="rules"><summary>遊戲規則</summary><ul>'+
   '<li><b>人數與目標：</b>2～5 人，16 個地點排成 4×4（預設短路徑排列，準備室可選隨機排列：水泉在中央 4 格、黑市與茶館距離至少 3 步，網頁版假設）。先收集 <b>5 顆紅寶石</b>（2 人局 6 顆）觸發結束，完成該輪使每人回合數相同；紅寶石最多者勝，平手依序比里拉、推車貨物總數、獎勵卡張數，再平手並列。結束後剩餘金錢／貨物獎勵卡自動結算（網頁版簡化）。</li>'+
   '<li><b>設置：</b>商人下疊 4 名助手（第 5 名由藍色清真寺板塊解鎖）起始在 7 水泉，家庭成員在 12 警察局。推車 4 種貨物（布料紅、香料綠、水果黃、珠寶藍）容量各 2、起始 0；每買 1 擴建各容量 +1（上限各 5）。起始玩家隨機，里拉依順位 2、3、4、5、6，每人抽 1 張獎勵卡。總督（紫）與走私者（黑）擲兩骰以總和對應地點編號放置（擲到 7 水泉重擲，網頁版假設）。</li>'+
   '<li><b>回合流程：</b>①移動：商人連助手堆正交移動 1～2 格（不可斜走、不可原地，獎勵卡例外）。②助手：目的地已有自己助手就收回 1 名；沒有就從堆疊放下 1 名；堆疊無助手且目的地無自己助手則無法行動、回合結束（7 水泉例外，不需助手）。也可選擇不派助手結束回合。③遭遇商人：目的地每有 1 名其他商人付其 2 里拉，付不起或不付回合結束（水泉免付）。④執行地點行動（可跳過）。⑤遭遇：抓其他玩家家庭成員回警察局（每人得獎勵卡或 3 里拉）；總督可抽獎勵卡（付 2 里拉或棄 1 張）；走私者可得 1 任意貨物（付 2 里拉或 1 貨物）。用過總督／走私者後擲骰移至總和對應地點。</li>'+
@@ -2297,7 +2400,7 @@ function rulesHTML(){
   '<li><b>機器人速度：</b>慢／中／快（預設中），首頁單人與準備室可選，更改會重置全員準備。</li>'+
   '<li><b>連線與接手：</b>切到背景或換分頁不會被踢出、寬限期內不顯示斷線，回前景自動同步最新狀態。房主離開或斷線逾時，由最早加入的在線真人接手新房主（房間碼不變），其他人自動改連、遊戲繼續。房間碼旁可複製房間碼或邀請連結（連結會自動帶入房間碼）。</li>'+
   '<li><b>筆記與卡牌說明：</b>對局中有只有自己看得到的筆記欄，玩下一局會自動清除。點棋盤地點、獎勵卡或清真寺板塊可看技能／效果說明。</li>'+
-  '</ul></details>';}
+  '</ul></details>');}
 function renderHome(){
   var h=client.home;
   var html=bannerHTML();
@@ -2312,7 +2415,7 @@ function renderHome(){
   html+='</div><label class="fld">機器人難度（全房共用）</label><div class="seg" role="group" aria-label="機器人難度">';
   BOT_DIFFICULTIES.forEach(function(d){
     html+='<button type="button" class="'+(h.botDifficulty===d.id?"on":"")+'" onclick="uiHomeDifficulty(\''+d.id+'\')">'+d.name+'</button>';});
-  html+='</div><p class="note">'+botDiffDesc(h.botDifficulty)+'。</p>'+
+  html+='</div><p class="note">'+decorateItems(botDiffDesc(h.botDifficulty))+'。</p>'+
     '<label class="fld">機器人出牌速度</label><div class="seg" role="group" aria-label="機器人速度">';
   BOT_SPEEDS.forEach(function(d){
     html+='<button type="button" class="'+(h.botSpeed===d.id?"on":"")+'" onclick="uiHomeSpeed(\''+d.id+'\')">'+d.name+'</button>';});
@@ -2439,7 +2542,7 @@ function renderLobby(){
       html+='<label class="fld">機器人難度（全房共用）</label><div class="seg">';
       BOT_DIFFICULTIES.forEach(function(d){
         html+='<button type="button" class="'+(s.botDifficulty===d.id?"on":"")+'" onclick="uiSetDifficulty(\''+d.id+'\')">'+d.name+'</button>';});
-      html+='</div><p class="note">'+botDiffDesc(s.botDifficulty)+'。更改難度會重置全員準備。</p>'+
+      html+='</div><p class="note">'+decorateItems(botDiffDesc(s.botDifficulty))+'。更改難度會重置全員準備。</p>'+
         '<label class="fld">機器人出牌速度</label><div class="seg">';
       BOT_SPEEDS.forEach(function(d){
         html+='<button type="button" class="'+(s.botSpeed===d.id?"on":"")+'" onclick="uiSetSpeed(\''+d.id+'\')">'+d.name+'</button>';});
@@ -2451,7 +2554,7 @@ function renderLobby(){
     html+='<p class="note" style="margin-top:0">總人數 '+s.playerCount+' 人：真人 '+humanN+' 位＋機器人 '+s.botCount+' 位；'+
       (s.layout==="random"?"隨機排列":"短路徑排列")+
       (s.botCount>0?'；機器人難度「'+botDiffName(s.botDifficulty)+'」速度「'+botSpeedName(s.botSpeed)+'」':'；全真人對局')+
-      '。先收集 '+(s.playerCount===2?6:5)+' 顆紅寶石獲勝。</p>';
+      '。先收集 '+(s.playerCount===2?6:5)+' 顆'+rubyHTML()+'獲勝。</p>';
     if(!isHost)html+='<p class="note">把房間碼 <b>'+esc(client.code)+'</b> 給朋友即可加入，不用帳號。</p>';
     else html+='<p class="note">把房間碼 <b>'+esc(client.code)+'</b> 或上方邀請連結給朋友加入。切背景不會斷線顯示，回前景自動同步。</p>';
   }
@@ -2480,8 +2583,8 @@ function uiReadyToggle(){
 function goodsHTML(p){
   var cap=2+p.ext,html='<div class="goods">';
   GOODS.forEach(function(g,i){
-    html+='<span class="good"><i style="background:'+g.color+'"></i>'+g.name+
-      ' '+p.goods[i]+'／'+cap+'</span>';});
+    html+='<span class="good" style="border-color:'+g.color+'">'+
+      goodHTML(i,' '+p.goods[i]+'／'+cap)+'</span>';});
   return html+'</div>';}
 function mosqueChipsHTML(p){
   if(!p.mosque.length)return "";
@@ -2493,26 +2596,27 @@ function tileInfoHTML(v,place){
   var n=v.players.length;
   if(place===5){
     var r=mailRewards(v.mailStep);
-    return '目前獎勵：'+rewardText(r);}
-  if(place===10)return '需求：'+goodsText(v.demandLarge||[])+'<br>3/7/12/18/25 里拉';
-  if(place===11)return '需求：'+goodsText(v.demandSmall||[])+'<br>2/5/9/14/20 里拉';
+    return '目前獎勵：'+rewardHTML(r);}
+  if(place===10)return '需求：'+goodsHTMLList(v.demandLarge||[])+'<br>3/7/12/18/25 '+itemHTML("lira");
+  if(place===11)return '需求：'+goodsHTMLList(v.demandSmall||[])+'<br>2/5/9/14/20 '+itemHTML("lira");
   if(place===13){
-    if(!v.sultanCost)return '紅寶石已換完';
-    return '成本：'+goodsText(v.sultanCost.spec)+
-      (v.sultanCost.any?'＋任意×'+v.sultanCost.any:"")+
-      '<br><span class="rubies">◆</span> 剩 '+(SULTAN_COSTS.length-v.sultanTaken)+' 顆';}
+    if(!v.sultanCost)return rubyHTML()+'已換完';
+    return '成本：'+goodsHTMLList(v.sultanCost.spec)+
+      (v.sultanCost.any?'＋'+itemHTML("any","任意×"+v.sultanCost.any):"")+
+      '<br>'+rubyHTML()+' 剩 '+(SULTAN_COSTS.length-v.sultanTaken)+' 顆';}
   if(place===16){
-    if(v.gemTaken>=GEM_PRICES.length)return '紅寶石已賣完';
-    return '價格：'+v.gemPrice+' 里拉<br><span class="rubies">◆</span> 剩 '+Math.max(0,n-v.gemTaken)+' 顆';}
+    if(v.gemTaken>=GEM_PRICES.length)return rubyHTML()+'已賣完';
+    return '價格：'+liraHTML(v.gemPrice)+'<br>'+rubyHTML()+
+      ' 剩 '+Math.max(0,n-v.gemTaken)+' 顆';}
   if(place===14||place===15){
     var parts=MOSQUE_OF[place].map(function(c){
       var stack=v.mosqueStacks[c]||[];
       return '<span class="mwrap">'+mosqueTileHTML(c,true)+
-        '<span class="mneed">'+MOSQUE_INFO[c].name.slice(0,1)+
-        (stack.length?' 需×'+stack[0]:' 已完')+'</span></span>';});
+        '<span class="mneed">'+(stack.length?
+          goodHTML(MOSQUE_INFO[c].good)+"<br>需×"+stack[0]:'已完')+'</span></span>';});
     return '<span class="mosque-minis">'+parts.join("")+'</span>'+
-      '<span class="rubies">◆</span> 剩 '+v.mosqueRubies[place]+' 顆';}
-  if(place===1)return '擴建 7 里拉／個，買齊 3 個得 <span class="rubies">◆</span>';
+      rubyHTML()+' 剩 '+v.mosqueRubies[place]+' 顆';}
+  if(place===1)return itemHTML("cart","擴建")+' '+liraHTML(7)+'／個，買齊 3 個得 '+rubyHTML();
   return "";}
 function markersHTML(v,place){
   var html="";
@@ -2559,7 +2663,7 @@ function boardHTML(v,me){
       '<span class="tcorner" style="color:'+cn[1]+'" aria-hidden="true">'+cn[0]+'</span></span>'+
       '<span class="tscene" style="background:linear-gradient(180deg,'+sc[0]+','+sc[1]+' 62%,'+sc[2]+' 62%)">'+
       placeIcon(place)+'</span>'+markersHTML(v,place)+
-      '<span class="tdesc">'+info.desc+'</span>'+
+      '<span class="tdesc">'+decorateItems(esc(info.desc))+'</span>'+
       (tileInfoHTML(v,place)?'<span class="tinfo">'+tileInfoHTML(v,place)+'</span>':"")+
       '</button>';});
   return html+'</div>';}
@@ -2576,7 +2680,7 @@ function diceHTML(v){
     (v.lastDice.dice[0]+v.lastDice.dice[1])+'</b></div>';}
 function choiceBtn(label,choice,param,cls){
   return '<button type="button" class="btn '+(cls||"")+'" onclick="uiChoice(\''+choice+'\','+
-    (param===undefined?"null":(typeof param==="string"?"'"+param+"'":param))+')">'+label+'</button>';}
+    (param===undefined?"null":(typeof param==="string"?"'"+param+"'":param))+')">'+decorateItems(label)+'</button>';}
 function controlsHTML(v,me){
   var myTurn=v.turnSeatId===v.mySeatId;
   if(v.phase==="over"){
@@ -2592,7 +2696,7 @@ function controlsHTML(v,me){
     if(me.mosque.indexOf("yellow")>=0&&me.lira>=2)
       me.assistantsAt.forEach(function(place){
         html+='<button type="button" class="btn" onclick="sendAction({type:\'yellowRecall\',place:'+place+'})">'+
-          '黃板塊：付 2 里拉召回 '+PLACES[place].name+' 助手</button>';});
+          decorateItems('黃板塊：付 2 里拉召回 ')+PLACES[place].name+' 助手</button>';});
     return html;}
   if(v.stage==="payMerchants"&&pend){
     html+=choiceBtn("繳交 "+pend.amount+" 里拉並行動","pay",undefined,"primary");
@@ -2627,17 +2731,18 @@ function controlsHTML(v,me){
     var place=v.actionPlace;
     if(!pend){
       var label="執行行動",can=true;
-      if(place===1){label="付 7 里拉買擴建（目前 "+me.ext+"／3）";can=me.ext<3&&me.lira>=7;}
-      else if(place===2||place===3||place===4)label="補滿"+GOODS[place-2].name;
+      if(place===1){label="付 "+liraHTML(7)+"買"+itemHTML("cart","擴建")+"（目前 "+me.ext+"／3）";can=me.ext<3&&me.lira>=7;}
+      else if(place===2||place===3||place===4)label="補滿"+goodHTML(place-2);
       else if(place===5)label="領取郵局獎勵";
-      else if(place===6)label="抽 2 張獎勵卡";
+      else if(place===6)label="抽 2 張"+itemHTML("card");
       else if(place===12){label="家庭成員不在警察局，無行動";can=false;}
       else if(place===13){
-        label=v.sultanCost?"交付 "+goodsText(v.sultanCost.spec)+
-          (v.sultanCost.any?"＋任意×"+v.sultanCost.any:"")+" 換紅寶石":"紅寶石已換完";
+        label=v.sultanCost?"交付 "+goodsHTMLList(v.sultanCost.spec)+
+          (v.sultanCost.any?"＋"+itemHTML("any","任意×"+v.sultanCost.any):"")+
+          " 換"+rubyHTML():rubyHTML()+"已換完";
         can=!!v.sultanCost&&
           canPaySultan(me,v.sultanCost);}
-      else if(place===16){label="付 "+v.gemPrice+" 里拉買紅寶石";
+      else if(place===16){label="付 "+liraHTML(v.gemPrice)+"買"+rubyHTML();
         can=v.gemTaken<GEM_PRICES.length&&me.lira>=v.gemPrice;}
       html+='<button type="button" class="btn primary" '+(can?'onclick="uiChoice(\'do\',null)"':"disabled")+'>'+label+'</button>';
       html+=choiceBtn("跳過行動","skip");
@@ -2678,7 +2783,7 @@ function controlsHTML(v,me){
           var canTake=!owned&&stack.length&&me.goods[gi]>=stack[0];
           html+='<button type="button" class="btn mosque-choice" '+(canTake?'onclick="uiChoice(\'take\',\''+c+'\')"':"disabled")+'>'+
             mosqueTileHTML(c)+'<span>'+MOSQUE_INFO[c].name+(owned?"（已擁有）":stack.length?
-              "（需持有"+GOODS[gi].name+"×"+stack[0]+"，付 1 個）":"（已拿完）")+'</span></button>';});
+              "（需持有"+goodHTML(gi,"×"+stack[0])+"，付 1 個）":"（已拿完）")+'</span></button>';});
         html+=choiceBtn("跳過行動","skip");break;
     }
     return html;}
@@ -2691,19 +2796,19 @@ function marketSellHTML(v,me,pend){
   if(client.ui.sellKey!==key){client.ui.sellKey=key;client.ui.sell=[0,0,0,0];}
   var sell=client.ui.sell,count=sell.reduce(function(a,b){return a+b;},0);
   var demandTotal=demand.reduce(function(a,b){return a+b;},0);
-  var html='<div style="width:100%"><div class="muted">需求：'+goodsText(demand)+
-    (pend.anyGoods?"（任意貨物，總數至多 "+demandTotal+"）":"")+
-    '；用 ＋／− 選擇要賣的貨物。</div>';
+  var html='<div style="width:100%"><div class="muted">需求：'+goodsHTMLList(demand)+
+    (pend.anyGoods?"（"+itemHTML("any")+"，總數至多 "+demandTotal+"）":"")+
+    '；用 ＋／− 選擇要賣的'+itemHTML("goods")+'。</div>';
   GOODS.forEach(function(g,i){
     var max=pend.anyGoods?me.goods[i]:Math.min(me.goods[i],demand[i]);
-    html+='<div class="sell-row"><span class="good"><i style="background:'+g.color+'"></i>'+
-      g.name+'（持有 '+me.goods[i]+'）</span>'+
+    html+='<div class="sell-row"><span class="good" style="border-color:'+g.color+'">'+
+      goodHTML(i,'（持有 '+me.goods[i]+'）')+'</span>'+
       '<span class="stepper"><button type="button" onclick="uiSellStep('+i+',-1)">−</button>'+
       '<span class="n">'+sell[i]+'</span>'+
       '<button type="button" onclick="uiSellStep('+i+',1,'+max+')">＋</button></span></div>';});
   html+='<div class="row" style="margin-top:10px">'+
     '<button type="button" class="btn primary" '+(count>=1&&count<=5&&(!pend.anyGoods||count<=demandTotal)?
-      'onclick="uiSellConfirm()"':"disabled")+'>賣出 '+count+' 個，得 '+(payTable[count]||0)+' 里拉</button>';
+      'onclick="uiSellConfirm()"':"disabled")+'>賣出 '+count+' 個，得 '+liraHTML(payTable[count]||0)+'</button>';
   if(place===11&&!pend.anyGoods&&v.myHand.indexOf("smallAny")>=0)
     html+=choiceBtn("使用「小市場賣任意貨物」卡","smallAny",undefined,"gold");
   html+=choiceBtn("不賣，跳過","skip")+'</div></div>';
@@ -2711,9 +2816,9 @@ function marketSellHTML(v,me,pend){
 function instructionHTML(v,me){
   var cur=null;
   v.players.forEach(function(p){if(p.seatId===v.turnSeatId)cur=p;});
-  if(v.phase==="over")return esc(v.endReason);
+  if(v.phase==="over")return decorateItems(esc(v.endReason));
   if(!cur)return "";
-  var base="第 "+v.round+" 輪・目標 "+v.targetRubies+" 顆紅寶石"+
+  var base="第 "+v.round+" 輪・目標 "+v.targetRubies+" 顆"+rubyHTML()+
     (v.finalTriggered?"・<b>最終輪進行中</b>":"")+"。";
   if(v.turnSeatId!==v.mySeatId)
     return base+"等待 <b>"+esc(cur.name)+"</b> 行動（在 "+cur.pos+" "+PLACES[cur.pos].name+"）。";
@@ -2723,11 +2828,11 @@ function instructionHTML(v,me){
     var range=v.moveRange||[1,2];
     return base+"<b>移動階段：</b>點選棋盤上亮起的地點，正交移動 "+range[0]+"～"+range[1]+
       " 格。目的地有自己助手會收回、沒有會放下 1 名（堆疊目前 "+me.stack+" 名）；"+
-      "也可以先用獎勵卡（下方手牌）。";}
+      "也可以先用"+itemHTML("card")+"（下方手牌）。";}
   if(v.stage==="payMerchants"&&pend)
-    return base+"<b>遭遇商人：</b>目的地有其他商人，須繳 "+pend.amount+" 里拉才能行動（你有 "+me.lira+" 里拉）。";
+    return base+"<b>遭遇商人：</b>目的地有其他商人，須繳 "+liraHTML(pend.amount)+"才能行動（你有 "+liraHTML(me.lira)+"）。";
   if(v.stage==="repeat")
-    return base+"剛完成行動，可以緊接著使用重複行動獎勵卡再做一次。";
+    return base+"剛完成行動，可以緊接著使用重複行動"+itemHTML("card")+"再做一次。";
   if(v.stage==="encounter")
     return base+"<b>遭遇階段：</b>處理家庭成員／總督／走私者。";
   if(v.stage==="action"){
@@ -2738,13 +2843,13 @@ function instructionHTML(v,me){
         (me.mosque.indexOf("red")>=0&&!pend.usedRed?"，可用紅色板塊改骰或重擲。":"。");
     if(pend&&pend.kind==="policeDest")
       return base+"<b>警察局：</b>點選棋盤地點釋放家庭成員。";
-    return base+"<b>行動階段：</b>"+place+" "+PLACES[place].name+via+" — "+PLACES[place].desc+"。可選擇執行或跳過。";}
+    return base+"<b>行動階段：</b>"+place+" "+PLACES[place].name+via+" — "+decorateItems(esc(PLACES[place].desc))+"。可選擇執行或跳過。";}
   return base;}
 function handHTML(v,me){
   if(v.phase!=="play")return "";
   var myTurn=v.turnSeatId===v.mySeatId;
-  var html='<section class="card hand-band"><h2>你的獎勵卡（'+v.myHand.length+' 張）</h2>';
-  if(!v.myHand.length)html+='<p class="note" style="margin-top:0">目前沒有獎勵卡。到商隊旅館、遭遇總督或抓家庭成員可取得。</p>';
+  var html='<section class="card hand-band"><h2>你的'+itemHTML("card")+'（'+v.myHand.length+' 張）</h2>';
+  if(!v.myHand.length)html+='<p class="note" style="margin-top:0">目前沒有'+itemHTML("card")+'。到商隊旅館、遭遇總督或抓家庭成員可取得。</p>';
   else{
     html+='<div class="hand">';
     v.myHand.forEach(function(c,i){
@@ -2756,24 +2861,24 @@ function handHTML(v,me){
         '<span class="corner tl" aria-hidden="true">❦</span><span class="corner tr" aria-hidden="true">❦</span>'+
         '<span class="corner bl" aria-hidden="true">❦</span><span class="corner br" aria-hidden="true">❦</span>'+
         bonusIcon(c)+
-        '<span class="bt">'+BONUS_INFO[c].t+'</span>'+
-        '<span class="bd" style="display:block">'+BONUS_INFO[c].d+'</span>'+
+        '<span class="bt">'+decorateItems(esc(BONUS_INFO[c].t))+'</span>'+
+        '<span class="bd" style="display:block">'+decorateItems(esc(BONUS_INFO[c].d))+'</span>'+
         '<span class="bcount" aria-hidden="true">'+(BONUS_COUNT[c]||1)+'x</span></button>';});
     html+='</div>';
     if(client.ui.bonusSel!==null&&v.myHand[client.ui.bonusSel]){
       var card=v.myHand[client.ui.bonusSel],idx=client.ui.bonusSel;
-      html+='<div class="row" style="margin-top:12px"><b>使用「'+BONUS_INFO[card].t+'」：</b>';
+      html+='<div class="row" style="margin-top:12px"><b>使用「'+decorateItems(esc(BONUS_INFO[card].t))+'」：</b>';
       if(card==="goods")GOODS.forEach(function(g,i){
         html+='<button type="button" class="btn" '+(me.goods[i]<2+me.ext?
-          'onclick="uiBonusUse('+idx+','+i+')"':"disabled")+'>拿 1 個'+g.name+'</button>';});
+          'onclick="uiBonusUse('+idx+','+i+')"':"disabled")+'>拿 1 個'+goodHTML(i)+'</button>';});
       else if(card==="recall")me.assistantsAt.forEach(function(place){
         html+='<button type="button" class="btn" onclick="uiBonusUse('+idx+','+place+')">召回 '+PLACES[place].name+' 助手</button>';});
       else if(card==="familyReturn"){
-        html+='<button type="button" class="btn" onclick="uiBonusUse('+idx+',\'card\')">領獎勵卡</button>';
-        html+='<button type="button" class="btn" onclick="uiBonusUse('+idx+',\'lira\')">領 3 里拉</button>';}
+        html+='<button type="button" class="btn" onclick="uiBonusUse('+idx+',\'card\')">領'+itemHTML("card")+'</button>';
+        html+='<button type="button" class="btn" onclick="uiBonusUse('+idx+',\'lira\')">領 '+liraHTML(3)+'</button>';}
       else html+='<button type="button" class="btn primary" onclick="uiBonusUse('+idx+',null)">確定使用</button>';
       html+='<button type="button" class="btn" onclick="uiBonusCancel()">取消</button></div>';}
-    if(!myTurn)html+='<p class="note">獎勵卡只能在自己回合使用。</p>';
+    if(!myTurn)html+='<p class="note">'+itemHTML("card")+'只能在自己回合使用。</p>';
   }
   return html+'</section>';}
 function playersPanelHTML(v){
@@ -2783,30 +2888,33 @@ function playersPanelHTML(v){
     var goodsTotal=p.goods.reduce(function(a,b){return a+b;},0);
     html+='<div class="prow'+(isMe?" me":"")+(isTurn?" turn":"")+'">'+
       '<span class="avatar" style="background:'+p.color+'">'+esc(p.name.slice(0,1))+'</span>'+
-      '<div class="grow"><span class="score-pill"><span class="rb">◆</span>'+p.rubies+'／'+v.targetRubies+
-      '<span aria-hidden="true">|</span>'+p.lira+' 里拉</span>'+
+      '<div class="grow"><span class="score-pill">'+itemIcon("ruby")+p.rubies+'／'+v.targetRubies+
+      '<span aria-hidden="true">|</span>'+liraHTML(p.lira)+'</span>'+
       '<span class="cardbacks" aria-hidden="true"><i></i><i></i><i></i></span>'+
       '<span class="handcount">×'+p.handCount+'</span>'+
       '<div class="nm">'+esc(p.name)+
       (isMe?'（你）':"")+(p.isBot?'（機器人）':"")+
       (p.seatId===v.hostSeatId&&!client.solo?'<span class="badge">房主</span>':"")+
       (isTurn?'<span class="badge turnb">行動中</span>':"")+'</div>'+
-      '<div class="meta">'+connHTML(p)+'・擴建 '+p.ext+'／3・獎勵卡 '+p.handCount+' 張<br>'+
+      '<div class="meta">'+connHTML(p)+'・'+itemHTML("cart","擴建")+' '+p.ext+'／3・'+
+      itemHTML("card")+' '+p.handCount+' 張<br>'+
       '商人在 '+p.pos+' '+PLACES[p.pos].name+'（堆疊助手 '+p.stack+'）'+
       (p.assistantsAt.length?'<br>助手在 '+p.assistantsAt.map(function(x){return PLACES[x].name;}).join("、"):"")+
       '<br>家庭成員在 '+p.familyPos+' '+PLACES[p.familyPos].name+
-      '・貨物共 '+goodsTotal+' 個</div>'+
+      '・'+itemHTML("goods")+'共 '+goodsTotal+' 個</div>'+
       goodsHTML(p)+mosqueChipsHTML(p)+'</div></div>';});
-  html+='<p class="note">獎勵卡牌堆剩 '+v.bonusDeckCount+' 張'+
-    (v.bonusDiscardTop?'，棄牌堆頂 <button type="button" class="copy-btn" onclick="uiShowBonusInfo(\''+v.bonusDiscardTop+'\')">「'+BONUS_INFO[v.bonusDiscardTop].t+'」</button>':"")+
+  html+='<p class="note">'+itemHTML("card")+'牌堆剩 '+v.bonusDeckCount+' 張'+
+    (v.bonusDiscardTop?'，棄牌堆頂 <button type="button" class="copy-btn" onclick="uiShowBonusInfo(\''+v.bonusDiscardTop+'\')">「'+decorateItems(esc(BONUS_INFO[v.bonusDiscardTop].t))+'」</button>':"")+
     '。總督在 '+v.governor+' '+PLACES[v.governor].name+'，走私者在 '+v.smuggler+' '+PLACES[v.smuggler].name+'。</p>';
   return html+'</section>';}
 function pillControls(html){
   if(!html)return "";
-  return html.replace(/(<button[^>]*class="btn[^"]*"[^>]*>)([^<]+)/g,
-    function(m,open,label){
-      var icon=label.trim().slice(0,1)||"◆";
-      return open+'<span class="act-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';});}
+  return html.replace(/(<button[^>]*class="btn[^"]*"[^>]*>)([\s\S]*?)(<\/button>)/g,
+    function(m,open,label,close){
+      if(label.indexOf('class="mtile"')>=0||label.indexOf('class="sell-row"')>=0)return m;
+      var plain=label.replace(/<[^>]+>/g,"").trim();
+      var icon=plain.slice(0,1)||"◆";
+      return open+'<span class="act-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>'+close;});}
 function gameTopBarHTML(v,title,instr){
   var online=v.players.filter(function(p){return !p.isBot&&p.connected;}).length;
   var humansN=v.players.filter(function(p){return !p.isBot;}).length;
@@ -2819,7 +2927,7 @@ function gameTopBarHTML(v,title,instr){
     '<button type="button" class="copy-btn" onclick="uiCopyLink()">複製邀請連結</button>';
   return topActionsHTML(v)+'<div class="topbar">'+
     '<div class="round-pill"><div class="rl">回合</div><div class="rv">'+v.round+'</div>'+
-    '<div class="rs">目標 ◆ '+v.targetRubies+'</div></div>'+
+    '<div class="rs">目標 '+itemIcon("ruby")+' '+v.targetRubies+'</div></div>'+
     '<div class="topbar-main"><div class="roomline"><span>房間碼</span>'+
     '<span class="roomcode">'+esc(client.code)+'</span>'+copyBtns+'<span>'+status+'</span></div>'+
     '<div class="phase">'+title+'</div>'+
@@ -2833,8 +2941,8 @@ function renderGame(){
   var html=gameTopBarHTML(v,title,instructionHTML(v,me));
   if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
   var controls=controlsHTML(v,me);
-  var bubble=v.lastEvent?esc(v.lastEvent.text):
-    (v.phase==="over"?"對局結束，看看誰收集了最多紅寶石。":"點亮起的地點移動商隊，點其他地點牌面可看效果。");
+  var bubble=decorateItems(v.lastEvent?esc(v.lastEvent.text):
+    (v.phase==="over"?"對局結束，看看誰收集了最多紅寶石。":"點亮起的地點移動商隊，點其他地點牌面可看效果。"));
   html+='<div class="msg-bubble'+(v.lastEvent&&v.lastEvent.kind==="ruby"?" ruby":"")+
     '" style="max-width:780px;margin:14px auto 0">'+bubble+'</div>';
   html+='<div class="table-grid"><div class="col-players">'+playersPanelHTML(v)+'</div><div class="col-center">';
@@ -2843,8 +2951,9 @@ function renderGame(){
     var winnerNames=(v.winners||[]).map(function(id){
       var p=null;v.players.forEach(function(q){if(q.seatId===id)p=q;});
       return p?p.name:"？";}).join("、");
-    html+='<section class="card"><div class="winner">◆ 獲勝：'+esc(winnerNames)+' ◆</div>'+
-      '<table class="score"><tr><th>玩家</th><th>紅寶石</th><th>里拉</th><th>貨物</th><th>獎勵卡</th></tr>';
+    html+='<section class="card"><div class="winner">'+itemIcon("ruby")+' 獲勝：'+esc(winnerNames)+' '+itemIcon("ruby")+'</div>'+
+      '<table class="score"><tr><th>玩家</th><th>'+rubyHTML()+'</th><th>'+itemHTML("lira")+
+      '</th><th>'+itemHTML("goods")+'</th><th>'+itemHTML("card")+'</th></tr>';
     v.players.slice().sort(function(a,b){
       return b.rubies-a.rubies||b.lira-a.lira;}).forEach(function(p){
       var goods=p.goods.reduce(function(x,y){return x+y;},0);
@@ -2852,8 +2961,8 @@ function renderGame(){
         esc(p.name)+'</td><td>'+p.rubies+'</td><td>'+p.lira+'</td><td>'+goods+'</td><td>'+p.handCount+'</td></tr>';});
     html+='</table></section>';}
   html+='<section class="card" style="margin-top:12px"><h2>伊斯坦堡市集（16 地點）</h2>'+
-    boardHTML(v,me)+
-    '<p class="note">金框地點有紅寶石可拿；亮起的地點可點選移動，點其他地點牌面可看效果說明。商人標記後的數字是堆疊助手數。</p></section>'+
+    itemLegendHTML()+boardHTML(v,me)+
+    '<p class="note">金框地點有'+rubyHTML()+'可拿；亮起的地點可點選移動，點其他地點牌面可看效果說明。商人標記後的數字是堆疊助手數。</p></section>'+
     '</div><div class="action-panel"><section class="card" style="margin-top:0"><h2>行動</h2>'+
     '<div class="action-col">'+
     (controls?pillControls(controls):
@@ -2865,7 +2974,7 @@ function renderGame(){
     '<textarea class="note-area" id="noteInput" placeholder="在這裡打自己的筆記，只有自己看得到；玩下一局會自動清除" '+
     'oninput="client.note=this.value">'+esc(client.note)+'</textarea></section></div>';
   html+='<section class="card"><h2>對局紀錄</h2><div class="log">'+
-    v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></section>';
+    v.log.map(function(m){return '<div>'+decorateItems(esc(m))+'</div>';}).join("")+'</div></section>';
   html+='<section class="card">'+rulesHTML()+'</section>';
   setAppHTML(html);}
 function uiTile(place){
