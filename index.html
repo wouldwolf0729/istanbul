@@ -641,6 +641,107 @@ button.bcard:hover:not(:disabled){border-color:#9c3d18}
  .tile .tname{font-size:.56rem}
  .players-panel .prow .nm{font-size:.7rem}
  .action-col .btn{font-size:.68rem;padding:5px 6px}}
+/* BGA 式手機直式：頂部薄玩家列（橫排小面板）・薄提示・中央 4×4 板塊最大寬・
+   板塊下行動小藥丸・底部自己資源與獎勵卡，筆記/聊天/紀錄在最下方；無左欄、不橫溢，PC 不變 */
+.pstrip{display:none}
+@media(max-width:760px){
+ .wrap{padding:50px 5px 36px}
+ /* 薄提示列 */
+ .topbar{padding:7px 8px;gap:7px}
+ .topbar .phase{font-size:.98rem}
+ .topbar .instr{font-size:.78rem;line-height:1.5}
+ .last-action{padding:6px 10px;font-size:.78rem;margin-top:7px}
+ .msg-bubble{padding:6px 12px;font-size:.8rem;margin-top:7px!important}
+ .notice-bar{padding:6px 10px;font-size:.8rem;margin-top:7px}
+ /* 單欄堆疊：玩家列 → 棋盤 → 行動 */
+ .table-grid{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+ .col-players{order:1;width:100%;min-width:0}
+ .col-center{order:2;width:100%;min-width:0}
+ .action-panel{order:3;width:100%;min-width:0}
+ /* 頂部薄玩家列：每位玩家一個小面板橫排 */
+ .players-panel{display:flex;flex-wrap:wrap;gap:5px;padding:6px!important}
+ .players-panel>h2{display:none}
+ .players-panel .prow{flex:1 1 0;min-width:0;flex-direction:column;align-items:center;
+  text-align:center;gap:2px;padding:6px 3px;margin-top:0;border-radius:10px}
+ .players-panel .avatar{width:26px;height:26px;font-size:.76rem;border-width:1.5px}
+ .players-panel .prow>.grow{width:100%;min-width:0}
+ .players-panel .score-pill{display:flex;width:100%;justify-content:center;border-radius:10px;
+  font-size:.6rem;padding:2px 1px;gap:2px;white-space:nowrap;flex-wrap:wrap;row-gap:0}
+ .players-panel .cardbacks,.players-panel .handcount{display:none}
+ .players-panel .prow .nm{font-size:.72rem;margin-top:3px;line-height:1.4;word-break:normal}
+ .players-panel .badge{font-size:.56rem;padding:0 4px;margin-left:2px}
+ .players-panel .prow .meta{display:none}
+ .players-panel .pstrip{display:block;font-size:.6rem;font-weight:700;color:var(--muted);
+  line-height:1.55;margin-top:2px;white-space:nowrap}
+ .players-panel .pstrip .iicon{width:1.15em;height:1.15em;vertical-align:-.22em}
+ .players-panel .goods{gap:3px;margin-top:4px;justify-content:center}
+ .players-panel .good{font-size:.54rem;padding:1px 3px;gap:1px;border-radius:6px;border-width:1px;white-space:nowrap}
+ .players-panel .good i{width:8px;height:8px}
+ .players-panel .mosque-row{gap:3px;margin-top:4px;justify-content:center}
+ .players-panel .mtile{width:30px;border-width:2px;padding:2px}
+ .players-panel .mtile .mname{font-size:.5rem}
+ .players-panel .note{flex:1 1 100%;font-size:.62rem;line-height:1.55;margin-top:2px}
+ /* 中央 4×4 板塊最大寬 */
+ .col-center .card{padding:7px 6px;border-radius:12px;margin-top:8px}
+ .col-center .card>h2{font-size:.82rem;margin-bottom:6px;white-space:nowrap}
+ .col-center .item-legend{display:none}
+ .board{gap:5px}
+ .tile{border-width:2px;border-radius:9px}
+ .tband{padding:3px 17px}
+ .tile .num{left:3px;top:3px;width:19px;height:19px;font-size:.68rem;border-width:2px}
+ .tile .tname{font-size:.72rem;padding:2px 0;white-space:nowrap}
+ .tcorner{right:3px;top:4px;width:17px;height:17px;font-size:.62rem;border-radius:9px 9px 3px 3px}
+ .tscene{height:60px}
+ .tscene::before{inset:6px 14% 0;border-width:2px}
+ .tscene .picon{width:44px;height:44px;top:50%}
+ .tscene .picon svg{width:42px;height:42px}
+ .tile .markers{min-height:23px;padding:3px 2px 4px;gap:3px}
+ .tile .mk{font-size:.6rem;padding:1px 4px;min-height:16px;border-width:1px;white-space:nowrap}
+ .tile .tinfo{display:block;font-size:.63rem;padding:4px 3px;line-height:1.5}
+ .tile .tdesc{display:none}
+ .mtile.mini{width:32px}
+ .mneed{font-size:.58rem}
+ .mosque-minis{gap:4px}
+ .col-center .note{font-size:.64rem;line-height:1.55;margin-top:6px}
+ .col-center .die{width:38px;height:38px;border-radius:9px}
+ .col-center .dice-row{gap:8px;font-size:.82rem}
+ /* 行動小藥丸：板塊下方橫排 */
+ .action-panel .card{padding:8px;border-radius:12px;margin-top:0}
+ .action-panel .card>h2{font-size:.82rem;margin-bottom:6px}
+ .action-col{flex-direction:row;flex-wrap:wrap;gap:7px}
+ .action-col .btn{flex:1 1 30%;width:auto;min-height:42px;padding:7px 10px;
+  font-size:.82rem;line-height:1.4;gap:6px;border-width:1.5px;border-radius:999px;
+  justify-content:center;text-align:center}
+ .action-col>div{flex:1 1 100%}
+ .act-icon{width:22px;height:22px;font-size:.7rem;border-radius:7px}
+ .wait-pill{padding:9px 10px;font-size:.8rem;border-radius:999px}
+ .action-col .seg{gap:5px}
+ .action-col .seg button{min-height:36px;min-width:0;padding:5px 3px;font-size:.78rem;border-radius:10px}
+ .action-col .stepper{gap:5px;padding:3px 6px}
+ .action-col .stepper button{width:30px;height:30px;font-size:1rem}
+ .action-col .stepper .n{font-size:1rem}
+ .action-col .sell-row{gap:5px;font-size:.8rem;margin-top:6px}
+ .action-col .btn.mosque-choice{flex:1 1 45%}
+ .action-col .btn.mosque-choice .mtile{width:40px}
+ .action-col .note{font-size:.7rem;line-height:1.55}
+ /* 底部自己資源＋獎勵卡 */
+ .bottom-grid{grid-template-columns:1fr;gap:8px}
+ .hand-band{padding:10px 8px}
+ .hand-band h2{font-size:.95rem}
+ .my-res{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}
+ .hand-band .my-res-meta{font-size:.8rem}
+ .hand{gap:10px 8px}
+ .bcard,.hand-band .bcard{width:calc(33.333% - 6px);min-height:114px;border-width:5px;padding:7px 6px 18px}
+ .bcard .bicon svg{width:66px;height:40px}
+ .bcard .bt,.hand-band .bcard .bt{font-size:.84rem}
+ .bcard .bd,.hand-band .bcard .bd{font-size:.66rem;line-height:1.4}
+ .bcard .corner{font-size:13px}}
+@media(max-width:400px){
+ .players-panel .prow .nm{font-size:.68rem}
+ .players-panel .pstrip{font-size:.56rem}
+ .tile .tname{font-size:.7rem}
+ .tscene{height:54px}
+ .action-col .btn{font-size:.78rem;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -3151,6 +3252,8 @@ function playersPanelHTML(v){
       (isMe?'（你）':"")+(p.isBot?'（機器人）':"")+
       (p.seatId===v.hostSeatId&&!client.solo?'<span class="badge">房主</span>':"")+
       (isTurn?'<span class="badge turnb">行動中</span>':"")+'</div>'+
+      '<div class="pstrip">'+itemIcon("cart")+' '+p.ext+'／3・'+itemIcon("card")+' '+p.handCount+
+      '・位置 '+p.pos+'</div>'+
       '<div class="meta">'+connHTML(p)+'・'+itemHTML("cart","擴建")+' '+p.ext+'／3・'+
       itemHTML("card")+' '+p.handCount+' 張<br>'+
       '商人在 '+p.pos+' '+PLACES[p.pos].name+'（堆疊助手 '+p.stack+'）'+
