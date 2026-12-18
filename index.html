@@ -543,6 +543,104 @@ button.bcard:hover:not(:disabled){border-color:#9c3d18}
 .mneed .item{gap:1px}.mneed .iicon{width:1.05em;height:1.05em}
 .mneed{text-align:center;line-height:1.4}
 @media(max-width:760px){.mosque-minis{gap:3px}.mneed{font-size:.56rem;letter-spacing:0}}
+/* 手機／窄螢幕＝縮小版電腦牌桌：左玩家列・中央 4×4 板塊・右行動欄同屏，底部自己資源與獎勵卡；PC（>1080px）不變 */
+.my-res{display:none}
+@media(max-width:1080px){
+ .table-grid{display:grid;grid-template-columns:23% minmax(0,1fr) 23%;gap:8px;margin-top:10px}
+ .col-players,.col-center,.action-panel{order:initial;width:auto;min-width:0}
+ .action-panel{grid-column:auto}
+ .action-col{flex-direction:column;flex-wrap:nowrap}
+ .action-col .btn{flex:none;width:100%}
+ .action-col>div{flex:none}
+ .bottom-grid{grid-template-columns:1fr}
+ .my-res{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}
+ .my-res .goods{margin-top:0}
+ .my-res-meta{font-weight:700;font-size:.88rem}}
+@media(max-width:760px){
+ .wrap{padding:50px 6px 36px}
+ /* 頂部精簡 */
+ .topbar{padding:8px;gap:8px;flex-wrap:nowrap;border-radius:14px;position:static}
+ .round-pill{padding:4px 8px;border-radius:10px}
+ .round-pill .rl{font-size:.62rem;letter-spacing:.1em}
+ .round-pill .rv{font-size:1.05rem}
+ .round-pill .rs{font-size:.62rem;white-space:nowrap}
+ .topbar-main{flex:1 1 auto;min-width:0}
+ .topbar .roomline{gap:5px;font-size:.72rem}
+ .topbar .roomcode{font-size:.95rem;letter-spacing:.18em}
+ .topbar .copy-btn{min-height:24px;padding:1px 7px;font-size:.68rem}
+ .topbar .phase{font-size:1rem}
+ .topbar .instr{font-size:.8rem;line-height:1.5}
+ .last-action{margin-top:8px;padding:7px 10px;font-size:.8rem;border-radius:11px}
+ .msg-bubble{margin-top:8px!important;padding:6px 12px;font-size:.82rem;border-radius:999px}
+ .notice-bar{margin-top:8px;padding:7px 10px;font-size:.82rem}
+ .table-grid{grid-template-columns:23% minmax(0,1fr) 23%;gap:6px;margin-top:8px}
+ .table-grid .card{padding:6px;border-radius:11px;margin-top:8px}
+ .table-grid .card>h2{font-size:.82rem;margin-bottom:5px}
+ /* 左窄玩家列：名字橫排、精簡資訊 */
+ .players-panel .prow{flex-direction:column;flex-wrap:nowrap;gap:2px;padding:6px 5px;margin-top:6px;border-radius:10px}
+ .players-panel .avatar{width:25px;height:25px;font-size:.74rem;border-width:1.5px}
+ .players-panel .prow>.grow{width:100%;min-width:0}
+ .players-panel .score-pill{display:flex;width:100%;justify-content:center;border-radius:11px;
+  font-size:.62rem;padding:3px 2px;gap:2px;white-space:nowrap;flex-wrap:wrap;row-gap:0}
+ .players-panel .cardbacks{display:none}
+ .players-panel .handcount{font-size:.6rem;margin-left:2px}
+ .players-panel .prow .nm{font-size:.74rem;margin-top:3px;word-break:normal;line-height:1.4}
+ .players-panel .badge{font-size:.58rem;padding:0 4px;margin-left:3px}
+ .players-panel .prow .meta{font-size:.6rem;line-height:1.5}
+ .players-panel .goods{gap:3px;margin-top:4px}
+ .players-panel .good{font-size:.56rem;padding:1px 3px;gap:1px;border-radius:6px;border-width:1px;white-space:nowrap}
+ .players-panel .good i{width:8px;height:8px}
+ .players-panel .mosque-row{gap:4px;margin-top:4px}
+ .players-panel .mtile{width:34px;border-width:2px;padding:2px}
+ .players-panel .mtile .mname{font-size:.52rem}
+ .players-panel .note{font-size:.62rem;line-height:1.55}
+ /* 中央 4×4 板塊：保留圖案與顏色代表物，細節點板塊看 */
+ .col-center .item-legend{display:none}
+ .col-center .card>h2{font-size:.74rem;white-space:nowrap}
+ .board{gap:4px}
+ .tile{border-width:1.5px;border-radius:7px}
+ .tband{padding:2px 1px}
+ .tile .num{left:2px;top:21px;width:14px;height:14px;font-size:.54rem;border-width:1.5px}
+ .tile .tname{font-size:.6rem;padding:1px 0;white-space:nowrap}
+ .tcorner{right:2px;top:21px;width:12px;height:12px;font-size:.5rem;border-radius:6px 6px 2px 2px}
+ .tscene{height:37px}
+ .tscene::before{inset:4px 12% 0;border-width:1.5px}
+ .tscene .picon{width:29px;height:29px;top:58%}
+ .tscene .picon svg{width:27px;height:27px}
+ .tile .markers{min-height:18px;padding:2px 1px 3px;gap:1px}
+ .tile .mk{font-size:.5rem;padding:0 2px;min-height:13px;border-width:1px;white-space:nowrap}
+ .tile .tinfo{display:none}
+ .col-center .note{font-size:.62rem;line-height:1.55;margin-top:6px}
+ .col-center .die{width:36px;height:36px;border-radius:9px}
+ .col-center .dice-row{gap:8px;font-size:.8rem}
+ table.score{font-size:.72rem}
+ /* 右行動欄：大藥丸縮小版 */
+ .action-col{gap:6px}
+ .action-col .btn{min-height:42px;padding:6px 7px;font-size:.72rem;line-height:1.4;gap:5px;border-width:1.5px}
+ .act-icon{width:20px;height:20px;font-size:.66rem;border-radius:6px}
+ .wait-pill{padding:9px 6px;font-size:.72rem;border-radius:14px}
+ .action-col .seg{gap:4px}
+ .action-col .seg button{min-height:34px;min-width:0;padding:4px 2px;font-size:.72rem;border-radius:9px}
+ .action-col .stepper{gap:4px;padding:3px 5px}
+ .action-col .stepper button{width:28px;height:28px;font-size:.95rem}
+ .action-col .stepper .n{font-size:.95rem}
+ .action-col .sell-row{gap:4px;font-size:.72rem;margin-top:5px}
+ .action-col .btn.mosque-choice .mtile{width:36px}
+ .action-col .note{font-size:.66rem;line-height:1.55}
+ /* 底部：自己資源＋獎勵卡，筆記／聊天在下方 */
+ .bottom-grid{gap:8px}
+ .hand-band .my-res-meta{font-size:.78rem}
+ .hand{gap:10px 8px}
+ .bcard,.hand-band .bcard{width:calc(33.333% - 6px);min-height:112px;border-width:5px;padding:6px 5px 18px}
+ .bcard .bicon svg{width:62px;height:37px}
+ .bcard .bt,.hand-band .bcard .bt{font-size:.82rem}
+ .bcard .bd,.hand-band .bcard .bd{font-size:.64rem;line-height:1.4}
+ .bcard .corner{font-size:13px}}
+@media(max-width:400px){
+ .table-grid{grid-template-columns:22.5% minmax(0,1fr) 22.5%;gap:5px}
+ .tile .tname{font-size:.56rem}
+ .players-panel .prow .nm{font-size:.7rem}
+ .action-col .btn{font-size:.68rem;padding:5px 6px}}
 </style>
 </head>
 <body>
@@ -588,16 +686,16 @@ function botDiffName(id){for(var i=0;i<BOT_DIFFICULTIES.length;i++)
 function botDiffDesc(id){for(var i=0;i<BOT_DIFFICULTIES.length;i++)
   if(BOT_DIFFICULTIES[i].id===id)return BOT_DIFFICULTIES[i].desc;return BOT_DIFFICULTIES[1].desc;}
 var BOT_SPEEDS=[
- {id:"xslow",name:"超慢",mult:6,desc:"機器人每步等最久，適合慢慢看"},
- {id:"slow",name:"慢",mult:4,desc:"機器人每步等較久，適合慢慢看"},
- {id:"medium",name:"中",mult:2,desc:"機器人正常速度（預設）"},
- {id:"fast",name:"快",mult:1,desc:"機器人快速行動，節奏明快"}];
+ {id:"xslow",name:"超慢",sec:6,desc:"機器人每步約等 6 秒，適合慢慢看清楚"},
+ {id:"slow",name:"慢",sec:4,desc:"機器人每步約等 4 秒"},
+ {id:"medium",name:"中",sec:2,desc:"機器人每步約等 2 秒（預設）"},
+ {id:"fast",name:"快",sec:1,desc:"機器人每步約等 1 秒，節奏明快"}];
 function botSpeedName(id){for(var i=0;i<BOT_SPEEDS.length;i++)
   if(BOT_SPEEDS[i].id===id)return BOT_SPEEDS[i].name;return "中";}
 function botSpeedDesc(id){for(var i=0;i<BOT_SPEEDS.length;i++)
   if(BOT_SPEEDS[i].id===id)return BOT_SPEEDS[i].desc;return BOT_SPEEDS[2].desc;}
-function botSpeedMult(id){for(var i=0;i<BOT_SPEEDS.length;i++)
-  if(BOT_SPEEDS[i].id===id)return BOT_SPEEDS[i].mult;return 2;}
+function botSpeedSec(id){for(var i=0;i<BOT_SPEEDS.length;i++)
+  if(BOT_SPEEDS[i].id===id)return BOT_SPEEDS[i].sec;return 2;}
 var BOT_NAMES=["蘇丹","駱駝","香料","絲路","茶香","寶石","市集","旅人","巴札","月亮"];
 var COLORS=["#c0392b","#2471a3","#b7950b","#1e8449","#7d3c98"];
 var COLOR_NAMES=["紅","藍","黃","綠","紫"];
@@ -986,24 +1084,36 @@ function uiShowMosqueInfo(color){
     "<p>取得方式：在清真寺持有"+goodHTML(m.good)+"達板塊符號數（2/3/4/5），實際只付 1 個；集齊同一清真寺兩色板塊得 1 顆"+rubyHTML()+"。</p>");}
 function log(G,msg){
   G.log.unshift(msg);if(G.log.length>120)G.log.length=120;
-  /* 收集本回合公開行動，換人時定格成「上一位玩家行動」。
+  /* 「上一位玩家行動」橫幅與上方訊息泡泡只顯示最新一句：
+     每次新行動（移動、黑市／茶館擲骰、市場、清真寺、寶石商、
+     獎勵卡、機器人行動等）都完全取代舊文字，不拼接更早回合的結果。
      只取已公開的對局紀錄：獎勵卡只記抽／棄張數與已打出卡名，不洩漏手牌內容。 */
   if(G.phase!=="play"||!G.turnActorName)return;
   var mine=msg.indexOf(G.turnActorName+" ")===0;
   var neutral=["中立商人擲骰","總督擲骰","走私者擲骰","獎勵卡抽完"].some(
     function(pre){return msg.indexOf(pre)===0;});
-  if(!mine&&!neutral)return;
-  if(!G.turnActions)G.turnActions=[];
-  if(G.turnActions[G.turnActions.length-1]!==msg)G.turnActions.push(msg);}
+  if(mine){
+    if(!G.turnActions)G.turnActions=[];
+    if(G.turnActions[G.turnActions.length-1]!==msg)G.turnActions.push(msg);
+    G.lastAction={seatId:G.turnActorSeatId,name:G.turnActorName,
+      round:G.turnRound||G.round,text:msg};
+    G.lastEvent={id:++eventSeq,
+      kind:/獲得紅寶石|達到 .*紅寶石/.test(msg)?"ruby":"info",text:msg};}
+  else if(neutral){
+    /* 總督／走私者／中立商人移動是最新事件，取代訊息泡泡；
+       橫幅保留最新一位玩家的行動句。 */
+    G.lastEvent={id:++eventSeq,kind:"info",text:msg};}
+  else if(!/^(輪到 |對局開始|回到準備室)/.test(msg)){
+    /* 離開／斷線／房主接手等公開事件也取代訊息泡泡，不留舊行動結果。 */
+    G.lastEvent={id:++eventSeq,kind:"info",text:msg};}}
 function finalizeLastAction(){
   var G=host,p=currentPlayer(G);if(!p)return;
-  var parts=(G.turnActions||[]).map(function(m,i){
-    var t=m.replace(/。$/,"");
-    if(i>0&&t.indexOf(p.name+" ")===0)t=t.slice(p.name.length+1);
-    return t;});
+  var parts=G.turnActions||[];
+  var text=parts.length?parts[parts.length-1]:
+    p.name+" 本回合沒有公開行動紀錄。";
   G.lastAction={seatId:p.seatId,name:p.name,round:G.turnRound||G.round,
-    text:parts.length?parts.join("；")+"。":
-      p.name+" 本回合沒有公開行動紀錄。"};}
+    text:text};
+  if(!parts.length)G.lastEvent={id:++eventSeq,kind:"info",text:text};}
 function playerById(G,id){for(var i=0;i<G.players.length;i++)if(G.players[i].seatId===id)return G.players[i];return null;}
 function humans(G){return G.players.filter(function(p){return !p.isBot;});}
 function humanSlots(G){return G.settings.playerCount-G.settings.botCount;}
@@ -1029,9 +1139,10 @@ function drawBonus(G,p,n){
   return got;}
 function gainRuby(G,p,source){
   p.rubies++;
+  /* 先 log 取代橫幅為最新一句，再寫詳細紅寶石泡泡，避免被自己的 log 蓋掉 */
+  log(G,p.name+" 從"+source+"獲得紅寶石（共 "+p.rubies+" 顆）。");
   G.lastEvent={id:++eventSeq,kind:"ruby",
     text:p.name+" 從"+source+"獲得第 "+p.rubies+" 顆紅寶石！（目標 "+G.targetRubies+" 顆）"};
-  log(G,p.name+" 從"+source+"獲得紅寶石（共 "+p.rubies+" 顆）。");
   if(p.rubies>=G.targetRubies&&!G.finalTriggered){
     G.finalTriggered=true;
     log(G,p.name+" 達到 "+G.targetRubies+" 顆紅寶石！完成這一輪後遊戲結束。");}}
@@ -2244,7 +2355,7 @@ function scheduleBots(){
       if(token===botToken&&host===G)scheduleBots();},
       Math.max(60,p.graceUntil-Date.now()+60));return;}
   if(!botLike(p))return;
-  var delay=(800+Math.random()*650)*botSpeedMult(G.settings.botSpeed);
+  var delay=botSpeedSec(G.settings.botSpeed)*1000*(0.85+Math.random()*0.3);
   botTimer=setTimeout(function(){
     if(token!==botToken||host!==G||G.phase!=="play")return;
     var cur=currentPlayer(G);
@@ -2535,7 +2646,7 @@ function rulesHTML(){
   '<li><b>獎勵卡 26 張</b>：得 1 任意貨物×4、得 5 里拉×4、蘇丹皇宮／郵局／寶石商再做一次各×2、家庭成員回警察局領獎勵×2、原地行動×2、移動 3～4 格×4、小市場賣任意貨物×2、召回 1 助手×2。回合中可用任意張（移動類在移動階段、重複行動類緊接該行動後），用後進棄牌堆，抽完洗棄牌。手牌只有本人看得到。</li>'+
   '<li><b>2 人局：</b>未用商人 3 個放 14、15、16 為中立商人；停其地點付 2 里拉給銀行，該中立商人擲骰移至總和對應地點。勝利需 6 顆紅寶石。</li>'+
   '<li><b>機器人難度（全房共用，預設中等）：</b>簡單＝移動多隨機、常忘收助手與亂花錢；中等＝均衡規劃路線優先拿紅寶石；困難＝規劃助手路線、有效累積貨物與里拉；專家＝多步前瞻最佳化、善用清真寺能力與獎勵卡時機、搶紅寶石並干擾領先者。房主可在準備室更改（會重置全員準備），快速單人測試在首頁選擇。全真人對局不顯示機器人難度。</li>'+
-  '<li><b>機器人速度：</b>超慢／慢／中（預設）／快，首頁單人與準備室可選，更改會重置全員準備。</li>'+
+  '<li><b>機器人速度：</b>超慢／慢／中／快（預設中），首頁單人與準備室可選，更改會重置全員準備。</li>'+
   '<li><b>連線與接手：</b>切到背景或換分頁不會被踢出、寬限期內不顯示斷線，回前景自動同步最新狀態。房主離開或斷線逾時，由最早加入的在線真人接手新房主（房間碼不變），其他人自動改連、遊戲繼續。房間碼旁可複製房間碼或邀請連結（連結會自動帶入房間碼）。</li>'+
   '<li><b>上一位行動與聊天室：</b>遊戲畫面上方會顯示上一位玩家剛才做了什麼（只顯示公開資訊，不洩漏獎勵卡手牌），輪到你或下一位時都看得到。畫面下方有玩家聊天室，真人打字即時同步給同房玩家，機器人不會發言。</li>'+
   '<li><b>筆記與卡牌說明：</b>對局中有只有自己看得到的筆記欄，玩下一局會自動清除。點棋盤地點、獎勵卡或清真寺板塊可看技能／效果說明。</li>'+
@@ -2988,7 +3099,11 @@ function instructionHTML(v,me){
 function handHTML(v,me){
   if(v.phase!=="play")return "";
   var myTurn=v.turnSeatId===v.mySeatId;
-  var html='<section class="card hand-band"><h2>你的'+itemHTML("card")+'（'+v.myHand.length+' 張）</h2>';
+  var html='<section class="card hand-band"><h2>你的'+itemHTML("card")+'（'+v.myHand.length+' 張）</h2>'+
+    '<div class="my-res"><span class="score-pill">'+itemIcon("ruby")+me.rubies+'／'+v.targetRubies+
+    '<span aria-hidden="true">|</span>'+liraHTML(me.lira)+'</span>'+
+    '<span class="my-res-meta">'+itemHTML("cart","擴建")+' '+me.ext+'／3・堆疊助手 '+me.stack+
+    '・商人在 '+me.pos+' '+PLACES[me.pos].name+'</span>'+goodsHTML(me)+mosqueChipsHTML(me)+'</div>';
   if(!v.myHand.length)html+='<p class="note" style="margin-top:0">目前沒有'+itemHTML("card")+'。到商隊旅館、遭遇總督或抓家庭成員可取得。</p>';
   else{
     html+='<div class="hand">';
